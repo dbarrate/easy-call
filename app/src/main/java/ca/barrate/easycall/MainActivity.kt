@@ -147,6 +147,7 @@ class MainActivity : Activity() {
 
         // --- Messenger calls
         buildMessenger()
+        buildVoiceSetup()
 
         // --- settings
         content.addView(label("Settings", 20f, Colors.grey).apply { setPadding(0, dp(24), 0, dp(4)) })
@@ -355,12 +356,18 @@ class MainActivity : Activity() {
 
     private fun favoriteMenu(name: String, number: String) {
         val on = Prefs.isAuto(this, number)
+        val mid = Prefs.messengerId(this, number)
         val items = arrayOf(
             if (on) "Turn OFF auto-answer for $name" else "Turn ON auto-answer on speakerphone for $name",
+            if (mid.isBlank()) "Set $name's Messenger name (for voice calls)" else "Messenger name: $mid (tap to change)",
             "Remove $name",
         )
         AlertDialog.Builder(this).setTitle(name).setItems(items) { _, which ->
-            if (which == 0) { Prefs.setAuto(this, number, !on); build() } else confirmDelete(name, number)
+            when (which) {
+                0 -> { Prefs.setAuto(this, number, !on); build() }
+                1 -> messengerIdDialog(name, number)
+                else -> confirmDelete(name, number)
+            }
         }.setNegativeButton("Cancel", null).show()
     }
 
@@ -388,6 +395,62 @@ class MainActivity : Activity() {
                 val k = d.text.toString().trim().take(1)
                 if (k.isNotEmpty() && k[0] in "0123456789*#") { Prefs.setBuzzDigit(this, k); build() }
             }.setNegativeButton("Cancel", null).show()
+    }
+
+    private fun messengerIdDialog(name: String, number: String) {
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(10), dp(20), 0) }
+        val id = EditText(this).apply {
+            hint = "Facebook username or number"; textSize = 22f; setText(Prefs.messengerId(this@MainActivity, number))
+        }
+        box.addView(id)
+        box.addView(label("Find it in their Facebook profile link: facebook.com/THIS-PART", 16f, Colors.grey))
+        AlertDialog.Builder(this).setTitle("$name on Messenger").setView(box)
+            .setPositiveButton("Save") { _, _ -> Prefs.setMessengerId(this, number, id.text.toString()); build() }
+            .setNegativeButton("Cancel", null).show()
+    }
+
+    private fun clickerEnabled(): Boolean =
+        (Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: "")
+            .contains(packageName + "/" + MessengerCallClicker::class.java.name)
+
+    private fun isHomeApp(): Boolean {
+        val rm = getSystemService(RoleManager::class.java)
+        return rm.isRoleAvailable(RoleManager.ROLE_HOME) && rm.isRoleHeld(RoleManager.ROLE_HOME)
+    }
+
+    private fun buildVoiceSetup() {
+        content.addView(label("Voice screen", 20f, Colors.grey).apply { setPadding(0, dp(24), 0, dp(4)) })
+        content.addView(bigButton("🎤  Open the voice screen", Colors.green, 22f, 80).apply {
+            setOnClickListener { startActivity(Intent(this@MainActivity, VoiceHomeActivity::class.java)) }
+        })
+        content.addView(Switch(this).apply {
+            text = "Voice screen starts listening when it opens"
+            textSize = 18f
+            isChecked = Prefs.voiceAuto(this@MainActivity)
+            setOnCheckedChangeListener { _, v -> Prefs.setVoiceAuto(this@MainActivity, v) }
+            setPadding(0, dp(12), 0, dp(12))
+        })
+        if (!clickerEnabled()) {
+            content.addView(bigButton("Turn on Messenger call button helper", Colors.blue, 20f, 72).apply {
+                setOnClickListener { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+            })
+            content.addView(label("Needed so \"Messenger\" voice calls can press Messenger's call button. Find Ali's App under installed apps.", 16f, Colors.grey))
+        } else {
+            content.addView(label("✅ Messenger call button helper is on", 18f, Colors.green))
+        }
+        if (!isHomeApp()) {
+            content.addView(bigButton("Make this her home screen (optional)", Colors.grey, 20f, 72).apply {
+                setOnClickListener {
+                    val rm = getSystemService(RoleManager::class.java)
+                    if (rm.isRoleAvailable(RoleManager.ROLE_HOME)) {
+                        startActivityForResult(rm.createRequestRoleIntent(RoleManager.ROLE_HOME), 3)
+                    }
+                }
+            })
+            content.addView(label("To undo: phone Settings, Apps, Default apps, Home app.", 16f, Colors.grey))
+        } else {
+            content.addView(label("✅ This is her home screen", 18f, Colors.green))
+        }
     }
 
     private fun confirmUpdate(info: Updater.Info) {

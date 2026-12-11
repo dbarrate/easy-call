@@ -1,0 +1,43 @@
+package ca.barrate.easycall
+
+import android.accessibilityservice.AccessibilityService
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
+
+/**
+ * Only active for a few seconds after she asks for a Messenger call: looks for Messenger's
+ * voice-call or video-call button in the open chat and presses it. Ignores everything else.
+ */
+class MessengerCallClicker : AccessibilityService() {
+
+    private val voiceRx = Regex("(?i)^(start (a )?|make (a )?)?(voice |audio )?call$")
+    private val videoRx = Regex("(?i)^(start (a )?|make (a )?)?video (call|chat)$")
+
+    override fun onAccessibilityEvent(event: AccessibilityEvent) {
+        val p = MessengerLauncher.pending ?: return
+        if (System.currentTimeMillis() > p.expires) { MessengerLauncher.pending = null; return }
+        if (event.packageName?.toString() !in MessengerCallListener.PACKAGES) return
+        val root = rootInActiveWindow ?: return
+        val node = find(root, if (p.video) videoRx else voiceRx) ?: return
+        var n: AccessibilityNodeInfo? = node
+        while (n != null && !n.isClickable) n = n.parent
+        if (n != null && n.performAction(AccessibilityNodeInfo.ACTION_CLICK)) {
+            MessengerLauncher.pending = null
+            listOf(2000L, 4000L, 7000L).forEach { d ->
+                android.os.Handler(mainLooper).postDelayed({ ExtCalls.forceSpeaker(applicationContext) }, d)
+            }
+        }
+    }
+
+    private fun find(node: AccessibilityNodeInfo, rx: Regex): AccessibilityNodeInfo? {
+        val cd = node.contentDescription?.toString()?.trim()
+        if (cd != null && cd.length <= 30 && rx.matches(cd)) return node
+        for (i in 0 until node.childCount) {
+            val c = node.getChild(i) ?: continue
+            find(c, rx)?.let { return it }
+        }
+        return null
+    }
+
+    override fun onInterrupt() {}
+}

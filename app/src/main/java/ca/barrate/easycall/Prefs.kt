@@ -94,4 +94,14 @@ object Prefs {
 
     fun lastUpdateCheck(c: Context) = sp(c).getLong("lastUpdateCheck", 0L)
     fun setLastUpdateCheck(c: Context, t: Long) = sp(c).edit().putLong("lastUpdateCheck", t).apply()
+
+    // ---- Messenger name/ID per person (for voice "Messenger" calls)
+    private fun mkey(n: String) = "mid_" + n.filter { it.isDigit() }.takeLast(10)
+    fun messengerId(c: Context, number: String): String = sp(c).getString(mkey(number), "") ?: ""
+    fun setMessengerId(c: Context, number: String, id: String) =
+        sp(c).edit().putString(mkey(number), id.trim()).apply()
+
+    /** Voice home screen starts listening by itself when opened. */
+    fun voiceAuto(c: Context) = sp(c).getBoolean("voiceAuto", true)
+    fun setVoiceAuto(c: Context, v: Boolean) = sp(c).edit().putBoolean("voiceAuto", v).apply()
 }

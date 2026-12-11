@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Ali\'s App</string>
+    <string name="a11y_description">Lets Ali\'s App press the call button in Messenger right after she asks it to call someone. It only looks at Messenger, and only for a few seconds after she asks.</string>
 </resources>
