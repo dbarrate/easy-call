@@ -46,7 +46,7 @@ class VoiceHomeActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        scroll = ScrollView(this).apply { setBackgroundColor(Color.WHITE) }
+        scroll = ScrollView(this).apply { setBackgroundColor(Colors.bg) }
         content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(24), dp(16), dp(32))
@@ -323,8 +323,8 @@ class VoiceHomeActivity : Activity() {
         content.removeAllViews()
         heardView = null
         levelBar = null
-        scroll.setBackgroundColor(if (listening) Color.parseColor("#FFEBEE") else Color.WHITE)
-        content.addView(label("Ali's App", 30f, Color.BLACK, bold = true))
+        scroll.setBackgroundColor(if (listening) Colors.bgListening else Colors.bg)
+        content.addView(label("Ali's App", 32f, Colors.pink, bold = true))
         if (status.isNotEmpty()) {
             content.addView(label(status, 28f, if (listening) Colors.red else Colors.blue, bold = true).apply {
                 setPadding(0, dp(16), 0, dp(8))
@@ -350,7 +350,7 @@ class VoiceHomeActivity : Activity() {
         val p = person
         val people = Prefs.favorites(this)
         if (p != null) {
-            content.addView(label(p.first, 34f, Color.BLACK, bold = true).apply { setPadding(0, dp(12), 0, dp(4)) })
+            content.addView(label(p.first, 34f, Colors.ink, bold = true).apply { setPadding(0, dp(12), 0, dp(4)) })
             content.addView(bigButton("📞  Phone", Colors.green, 28f, 100).apply {
                 setOnClickListener { go(p, NameMatch.Method.PHONE) }
             })

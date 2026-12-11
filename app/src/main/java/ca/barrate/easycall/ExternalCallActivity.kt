@@ -22,7 +22,7 @@ class ExternalCallActivity : Activity() {
         root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setBackgroundColor(Color.parseColor("#101820"))
+            setBackgroundColor(Color.parseColor("#2A1730"))
             setPadding(dp(20), dp(40), dp(20), dp(24))
         }
         setContentView(root)

@@ -22,7 +22,7 @@ class HistoryActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val scroll = ScrollView(this).apply { setBackgroundColor(Color.WHITE) }
+        val scroll = ScrollView(this).apply { setBackgroundColor(Colors.bg) }
         content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(24), dp(16), dp(32))
@@ -39,7 +39,7 @@ class HistoryActivity : Activity() {
     private fun build() {
         content.removeAllViews()
         content.addView(bigButton("←  Back", Colors.blue, 26f, 80).apply { setOnClickListener { finish() } })
-        content.addView(label("Recent calls", 32f, Color.BLACK, bold = true).apply { setPadding(0, dp(8), 0, dp(8)) })
+        content.addView(label("Recent calls", 32f, Colors.ink, bold = true).apply { setPadding(0, dp(8), 0, dp(8)) })
         if (checkSelfPermission(Manifest.permission.READ_CALL_LOG) != PackageManager.PERMISSION_GRANTED) {
             content.addView(label("Allow call history in the main screen setup first.", 20f, Colors.grey))
             return

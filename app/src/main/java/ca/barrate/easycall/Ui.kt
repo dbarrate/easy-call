@@ -3,7 +3,9 @@ package ca.barrate.easycall
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
+import android.content.res.ColorStateList
 import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
 import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.Button
@@ -18,30 +20,35 @@ fun Context.bigButton(text: String, color: Int, sizeSp: Float = 28f, heightDp: I
         this.text = text
         textSize = sizeSp
         setTextColor(Color.WHITE)
-        typeface = Typeface.DEFAULT_BOLD
+        typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
         isAllCaps = false
         gravity = Gravity.CENTER
-        background = GradientDrawable().apply {
-            setColor(color)
-            cornerRadius = dp(20).toFloat()
-        }
+        letterSpacing = 0.01f
+        stateListAnimator = null
+        elevation = dp(4).toFloat()
+        val shape = { c: Int -> GradientDrawable().apply { setColor(c); cornerRadius = dp(28).toFloat() } }
+        background = RippleDrawable(ColorStateList.valueOf(Color.argb(70, 255, 255, 255)), shape(color), shape(Color.WHITE))
         layoutParams = LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, dp(heightDp)
         ).apply { setMargins(0, dp(8), 0, dp(8)) }
     }
 
-fun Context.label(text: String, sizeSp: Float, color: Int = Color.BLACK, bold: Boolean = false): TextView =
+fun Context.label(text: String, sizeSp: Float, color: Int = Colors.ink, bold: Boolean = false): TextView =
     TextView(this).apply {
         this.text = text
         textSize = sizeSp
         setTextColor(color)
-        if (bold) typeface = Typeface.DEFAULT_BOLD
+        typeface = if (bold) Typeface.create("sans-serif-medium", Typeface.BOLD) else Typeface.create("sans-serif", Typeface.NORMAL)
         gravity = Gravity.CENTER
     }
 
 object Colors {
-    val green = Color.parseColor("#1B8A3A")
-    val red = Color.parseColor("#C62828")
-    val blue = Color.parseColor("#1565C0")
-    val grey = Color.parseColor("#455A64")
+    val green = Color.parseColor("#2E9E5B")
+    val red = Color.parseColor("#D9434F")
+    val blue = Color.parseColor("#3A7BD5")
+    val grey = Color.parseColor("#6B7A8F")
+    val pink = Color.parseColor("#D81B60")
+    val ink = Color.parseColor("#2B2B38")
+    val bg = Color.parseColor("#FFF6F8")
+    val bgListening = Color.parseColor("#FFE3E7")
 }

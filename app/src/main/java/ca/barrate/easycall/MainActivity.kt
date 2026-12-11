@@ -47,7 +47,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val scroll = ScrollView(this).apply { setBackgroundColor(Color.WHITE) }
+        val scroll = ScrollView(this).apply { setBackgroundColor(Colors.bg) }
         content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(24), dp(16), dp(32))
@@ -91,7 +91,7 @@ class MainActivity : Activity() {
     private fun build() {
         content.removeAllViews()
 
-        content.addView(label("Ali's App", 34f, Color.BLACK, bold = true))
+        content.addView(label("Ali's App", 34f, Colors.pink, bold = true))
         update?.let { u ->
             content.addView(bigButton("⬆ New version available. Tap to update", Colors.blue, 22f, 80).apply {
                 setOnClickListener { confirmUpdate(u) }
@@ -257,7 +257,7 @@ class MainActivity : Activity() {
     }
 
     private fun buildKeypad() {
-        content.addView(label(dialed.ifEmpty { "Enter number" }, 36f, if (dialed.isEmpty()) Color.GRAY else Color.BLACK, bold = true).apply {
+        content.addView(label(dialed.ifEmpty { "Enter number" }, 36f, if (dialed.isEmpty()) Color.GRAY else Colors.ink, bold = true).apply {
             setPadding(0, dp(12), 0, dp(12))
         })
         val keys = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#")
