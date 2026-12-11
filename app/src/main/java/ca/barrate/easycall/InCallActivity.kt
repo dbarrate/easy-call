@@ -106,10 +106,12 @@ class InCallActivity : Activity() {
         })
 
         // pushes buttons to the bottom
-        root.addView(android.view.View(this), LinearLayout.LayoutParams(1, 0, 1f))
+        if (ringing) root.addView(android.view.View(this), LinearLayout.LayoutParams(1, 0, 1f))
 
         if (over) {
-            root.addView(bigButton("Call ended", Colors.grey, 36f, 140))
+            root.addView(bigButton("Call ended", Colors.grey, 40f, 140).apply {
+                layoutParams = LinearLayout.LayoutParams(-1, 0, 1f).apply { setMargins(0, dp(16), 0, dp(8)) }
+            })
         } else if (ringing) {
             root.addView(bigButton("ANSWER", Colors.green, 40f, 150).apply { setOnClickListener { answer() } })
             root.addView(bigButton("Decline", Colors.red, 28f, 100).apply { setOnClickListener { decline() } })
@@ -119,20 +121,11 @@ class InCallActivity : Activity() {
             }
         } else {
             stopVoice()
-            @Suppress("DEPRECATION")
-            val onSpeaker = CallHolder.service?.callAudioState?.route == CallAudioState.ROUTE_SPEAKER
-            root.addView(
-                bigButton(if (onSpeaker) "Speaker: ON (tap to turn off)" else "Speaker: off (tap to turn on)", Colors.blue, 24f, 90)
-                    .apply {
-                        setOnClickListener {
-                            @Suppress("DEPRECATION")
-                            CallHolder.service?.setAudioRoute(
-                                if (onSpeaker) CallAudioState.ROUTE_EARPIECE else CallAudioState.ROUTE_SPEAKER
-                            )
-                        }
-                    }
-            )
-            root.addView(bigButton("END CALL", Colors.red, 36f, 140).apply {
+            root.addView(label("🔊 Speaker is on", 24f, Color.parseColor("#F8BBD0")).apply {
+                setPadding(0, dp(24), 0, dp(8))
+            })
+            root.addView(bigButton("END CALL", Colors.red, 56f, 140).apply {
+                layoutParams = LinearLayout.LayoutParams(-1, 0, 1f).apply { setMargins(0, dp(16), 0, dp(8)) }
                 setOnClickListener { endCall() }
                 // End on touch-down too, so a redraw can never swallow the tap.
                 setOnTouchListener { _, e ->

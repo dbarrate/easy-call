@@ -115,6 +115,12 @@ class CallService : InCallService() {
     }
 
     override fun onCallAudioStateChanged(audioState: CallAudioState?) {
+        // Speaker stays on for the whole call, no matter what moves the audio.
+        val c = CallHolder.call
+        if (c != null && c.state != Call.STATE_RINGING && c.state != Call.STATE_DISCONNECTED &&
+            c.state != Call.STATE_DISCONNECTING && audioState?.route != CallAudioState.ROUTE_SPEAKER) {
+            forceSpeaker()
+        }
         CallHolder.changed()
     }
 
