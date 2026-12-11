@@ -38,9 +38,10 @@ class MessengerCallClicker : AccessibilityService() {
             seen.clear()
             ui.postDelayed({
                 if (MessengerLauncher.pending === p) {
+                    collect(rootInActiveWindow ?: return@postDelayed)
                     MessengerLauncher.pending = null
-                    val report = "Messenger package: ${event.packageName}\n" + seen.joinToString("\n").ifEmpty { "(nothing seen)" }
-                    getSharedPreferences("report", MODE_PRIVATE).edit().putString("helper", report).apply()
+                    MessengerLauncher.saveReport(applicationContext,
+                        "Looked at Messenger ${event.packageName} for 12s, no call button. Saw:\n" + seen.joinToString("\n").ifEmpty { "(nothing)" })
                     android.widget.Toast.makeText(
                         applicationContext,
                         "Couldn't find Messenger's call button. Open Setup to see what I saw.",
