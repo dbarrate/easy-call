@@ -7,7 +7,10 @@ import android.app.PendingIntent
 import android.content.Intent
 import android.telecom.Call
 import android.telecom.CallAudioState
+import android.os.Handler
+import android.os.Looper
 import android.telecom.InCallService
+import android.telecom.VideoProfile
 
 /**
  * Android hands every call (incoming and outgoing) to this service once Easy Call
@@ -15,8 +18,29 @@ import android.telecom.InCallService
  */
 class CallService : InCallService() {
 
+    private val handler = Handler(Looper.getMainLooper())
+    private val buzzerCalls = mutableSetOf<Call>()
+
+    /** Door buzzer: once connected, press the digit, then hang up. */
+    private fun runBuzzer(call: Call) {
+        val digit = Prefs.buzzDigit(this).firstOrNull() ?: '9'
+        handler.postDelayed({
+            if (call.state == Call.STATE_ACTIVE) {
+                call.playDtmfTone(digit)
+                handler.postDelayed({ call.stopDtmfTone() }, 400)
+            }
+        }, 2000)
+        handler.postDelayed({
+            if (call.state != Call.STATE_DISCONNECTED) call.disconnect()
+        }, 6000)
+    }
+
     private val callback = object : Call.Callback() {
         override fun onStateChanged(call: Call, state: Int) {
+            if (call in buzzerCalls) {
+                if (state == Call.STATE_ACTIVE) runBuzzer(call)
+                return
+            }
             if (state == Call.STATE_ACTIVE && Prefs.speaker(this@CallService)) {
                 @Suppress("DEPRECATION")
                 setAudioRoute(CallAudioState.ROUTE_SPEAKER)
@@ -30,12 +54,17 @@ class CallService : InCallService() {
         CallHolder.call = call
         CallHolder.service = this
         call.registerCallback(callback)
-        if (call.state == Call.STATE_RINGING) showIncoming() else openCallScreen()
+        val number = call.details.handle?.schemeSpecificPart
+        if (call.state == Call.STATE_RINGING && Prefs.isBuzzer(this, number)) {
+            buzzerCalls.add(call)
+            call.answer(VideoProfile.STATE_AUDIO_ONLY)
+        } else if (call.state == Call.STATE_RINGING) showIncoming() else openCallScreen()
         CallHolder.changed()
     }
 
     override fun onCallRemoved(call: Call) {
         call.unregisterCallback(callback)
+        buzzerCalls.remove(call)
         if (CallHolder.call == call) CallHolder.call = null
         cancelIncomingNotification()
         CallHolder.changed()

@@ -132,6 +132,29 @@ class MainActivity : Activity() {
             setOnCheckedChangeListener { _, v -> Prefs.setSpeaker(this@MainActivity, v) }
             setPadding(0, dp(12), 0, dp(12))
         })
+        // --- door buzzer
+        content.addView(label("Door buzzer", 20f, Colors.grey).apply { setPadding(0, dp(24), 0, dp(4)) })
+        content.addView(Switch(this).apply {
+            text = "Auto-answer these numbers and press ${Prefs.buzzDigit(this@MainActivity)} to open the door"
+            textSize = 20f
+            isChecked = Prefs.buzzEnabled(this@MainActivity)
+            setOnCheckedChangeListener { _, v -> Prefs.setBuzzEnabled(this@MainActivity, v) }
+            setPadding(0, dp(12), 0, dp(12))
+        })
+        Prefs.buzzNumbers(this).forEach { n ->
+            content.addView(bigButton("🚪  $n   (hold to remove)", Colors.grey, 20f, 64).apply {
+                setOnLongClickListener {
+                    Prefs.saveBuzzNumbers(this@MainActivity, Prefs.buzzNumbers(this@MainActivity) - n); build(); true
+                }
+            })
+        }
+        content.addView(bigButton("+ Add buzzer number", Colors.grey, 20f, 64).apply {
+            setOnClickListener { addBuzzerDialog() }
+        })
+        content.addView(bigButton("Change key to press (now ${Prefs.buzzDigit(this)})", Colors.grey, 20f, 64).apply {
+            setOnClickListener { digitDialog() }
+        })
+
         content.addView(bigButton("Phone network settings", Colors.grey, 20f, 64).apply {
             setOnClickListener { startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS)) }
         })
@@ -220,6 +243,32 @@ class MainActivity : Activity() {
             }
             .setNegativeButton("Cancel", null)
             .show()
+    }
+
+    private fun addBuzzerDialog() {
+        val num = EditText(this).apply {
+            hint = "Buzzer / door phone number"; textSize = 22f; inputType = InputType.TYPE_CLASS_PHONE
+        }
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(10), dp(20), 0) }
+        box.addView(num)
+        AlertDialog.Builder(this).setTitle("Add buzzer number").setView(box)
+            .setPositiveButton("Save") { _, _ ->
+                val n = num.text.toString().trim()
+                if (n.isNotEmpty()) { Prefs.saveBuzzNumbers(this, Prefs.buzzNumbers(this) + n); build() }
+            }.setNegativeButton("Cancel", null).show()
+    }
+
+    private fun digitDialog() {
+        val d = EditText(this).apply {
+            hint = "One key, like 9"; textSize = 22f; setText(Prefs.buzzDigit(this@MainActivity))
+        }
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(10), dp(20), 0) }
+        box.addView(d)
+        AlertDialog.Builder(this).setTitle("Key to press").setView(box)
+            .setPositiveButton("Save") { _, _ ->
+                val k = d.text.toString().trim().take(1)
+                if (k.isNotEmpty() && k[0] in "0123456789*#") { Prefs.setBuzzDigit(this, k); build() }
+            }.setNegativeButton("Cancel", null).show()
     }
 
     private fun confirmDelete(name: String, number: String) {
