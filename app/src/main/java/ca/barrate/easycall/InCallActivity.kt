@@ -18,6 +18,20 @@ class InCallActivity : Activity() {
     private lateinit var root: LinearLayout
     private var voice: VoiceAnswerer? = null
     private val refresh = { runOnUiThread { render() } }
+    private val ui = android.os.Handler(android.os.Looper.getMainLooper())
+    private var ending = false
+
+    /** Hangs up every call, shows "Ending call…" at once, and closes the screen even if the phone is slow. */
+    private fun endCall() {
+        ending = true
+        stopVoice()
+        try {
+            CallHolder.service?.calls?.toList()?.forEach { it.disconnect() }
+            CallHolder.call?.disconnect()
+        } catch (_: Exception) { }
+        render()
+        ui.postDelayed({ if (!isFinishing) { CallHolder.call = null; finish() } }, 2500)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -38,6 +52,7 @@ class InCallActivity : Activity() {
     }
 
     override fun onStop() {
+        ui.removeCallbacksAndMessages(null)
         CallHolder.unlisten(refresh)
         stopVoice()
         super.onStop()
@@ -58,13 +73,15 @@ class InCallActivity : Activity() {
     private fun render() {
         val call = CallHolder.call
         if (call == null) { finish(); return }
+        val over = ending || call.state == Call.STATE_DISCONNECTING || call.state == Call.STATE_DISCONNECTED
+        if (call.state == Call.STATE_DISCONNECTED) ui.postDelayed({ if (!isFinishing) finish() }, 1200)
 
         val number = call.details.handle?.schemeSpecificPart
         val name = Prefs.nameFor(this, number) ?: call.details.contactDisplayName ?: number ?: "Unknown caller"
 
         root.removeAllViews()
         val ringing = call.state == Call.STATE_RINGING
-        val status = when (call.state) {
+        val status = if (over) "Ending call…" else when (call.state) {
             Call.STATE_RINGING -> "is calling you"
             Call.STATE_DIALING, Call.STATE_CONNECTING -> "Calling…"
             Call.STATE_ACTIVE -> "On the call"
@@ -84,7 +101,9 @@ class InCallActivity : Activity() {
         // pushes buttons to the bottom
         root.addView(android.view.View(this), LinearLayout.LayoutParams(1, 0, 1f))
 
-        if (ringing) {
+        if (over) {
+            root.addView(bigButton("Call ended", Colors.grey, 36f, 140))
+        } else if (ringing) {
             root.addView(bigButton("ANSWER", Colors.green, 40f, 150).apply { setOnClickListener { answer() } })
             root.addView(bigButton("Decline", Colors.red, 28f, 100).apply { setOnClickListener { decline() } })
             if (Prefs.voice(this)) {
@@ -107,7 +126,7 @@ class InCallActivity : Activity() {
                     }
             )
             root.addView(bigButton("END CALL", Colors.red, 36f, 140).apply {
-                setOnClickListener { CallHolder.call?.disconnect() }
+                setOnClickListener { endCall() }
             })
         }
     }
