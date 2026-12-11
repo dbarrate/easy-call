@@ -3,6 +3,12 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+// Every commit gets the next version number, so the app can tell when a newer build exists.
+val commitCount: Int = try {
+    providers.exec { commandLine("git", "rev-list", "--count", "HEAD") }
+        .standardOutput.asText.get().trim().toInt()
+} catch (e: Exception) { 1 }
+
 android {
     namespace = "ca.barrate.easycall"
     compileSdk = 34
@@ -11,8 +17,8 @@ android {
         applicationId = "ca.barrate.easycall"
         minSdk = 29          // Android 10+ (needed for the default-phone-app role prompt)
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = commitCount
+        versionName = "1.$commitCount"
     }
 
     // One fixed signing key, so every build (here or on GitHub) can update the one before it.

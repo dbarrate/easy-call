@@ -37,6 +37,7 @@ class MainActivity : Activity() {
     private var statusView: TextView? = null
     private var showKeypad = false
     private var showAllHistory = false
+    private var update: Updater.Info? = null
     private var dialed = ""
     private var pendingName: EditText? = null
     private var pendingNum: EditText? = null
@@ -74,6 +75,10 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         build()
+        if (System.currentTimeMillis() - Prefs.lastUpdateCheck(this) > 12 * 3600_000L) {
+            Prefs.setLastUpdateCheck(this, System.currentTimeMillis())
+            Updater.check(this) { info, _ -> if (info != null) { update = info; build() } }
+        }
         handler.post(ticker)
     }
 
@@ -88,6 +93,11 @@ class MainActivity : Activity() {
         content.removeAllViews()
 
         content.addView(label("Easy Call", 34f, Color.BLACK, bold = true))
+        update?.let { u ->
+            content.addView(bigButton("⬆ New version available. Tap to update", Colors.blue, 22f, 80).apply {
+                setOnClickListener { confirmUpdate(u) }
+            })
+        }
         statusView = label("", 22f).apply { setPadding(dp(8), dp(12), dp(8), dp(12)) }
         content.addView(statusView)
         updateStatus()
@@ -180,6 +190,18 @@ class MainActivity : Activity() {
                 val cur = Prefs.autoDelay(this@MainActivity)
                 Prefs.setAutoDelay(this@MainActivity, opts[(opts.indexOf(cur) + 1) % opts.size])
                 build()
+            }
+        })
+        content.addView(bigButton("Check for updates  (version ${Updater.installedCode(this)})", Colors.grey, 20f, 64).apply {
+            setOnClickListener {
+                Toast.makeText(this@MainActivity, "Checking…", Toast.LENGTH_SHORT).show()
+                Updater.check(this@MainActivity) { info, err ->
+                    when {
+                        err != null -> Toast.makeText(this@MainActivity, err, Toast.LENGTH_LONG).show()
+                        info == null -> Toast.makeText(this@MainActivity, "You have the newest version", Toast.LENGTH_LONG).show()
+                        else -> { update = info; build(); confirmUpdate(info) }
+                    }
+                }
             }
         })
         content.addView(bigButton("Phone network settings", Colors.grey, 20f, 64).apply {
@@ -414,6 +436,24 @@ class MainActivity : Activity() {
                 val k = d.text.toString().trim().take(1)
                 if (k.isNotEmpty() && k[0] in "0123456789*#") { Prefs.setBuzzDigit(this, k); build() }
             }.setNegativeButton("Cancel", null).show()
+    }
+
+    private fun confirmUpdate(info: Updater.Info) {
+        AlertDialog.Builder(this)
+            .setTitle("Update Easy Call?")
+            .setMessage("A newer version is ready. It will download, then Android asks you to tap Install. Your people and settings are kept.")
+            .setPositiveButton("Update") { _, _ ->
+                if (Updater.allowedToInstall(this)) {
+                    Toast.makeText(this, "Downloading…", Toast.LENGTH_LONG).show()
+                    Updater.install(this, info) { err ->
+                        if (err != null) Toast.makeText(this, err, Toast.LENGTH_LONG).show()
+                    }
+                } else {
+                    Toast.makeText(this, "Allow installs for Easy Call, then tap Update again", Toast.LENGTH_LONG).show()
+                }
+            }
+            .setNegativeButton("Not now", null)
+            .show()
     }
 
     private fun confirmDelete(name: String, number: String) {

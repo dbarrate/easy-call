@@ -91,4 +91,7 @@ object Prefs {
     /** Off by default: auto-answering a video call would switch her camera on. */
     fun autoVideo(c: Context) = sp(c).getBoolean("autoVideo", false)
     fun setAutoVideo(c: Context, v: Boolean) = sp(c).edit().putBoolean("autoVideo", v).apply()
+
+    fun lastUpdateCheck(c: Context) = sp(c).getLong("lastUpdateCheck", 0L)
+    fun setLastUpdateCheck(c: Context, t: Long) = sp(c).edit().putLong("lastUpdateCheck", t).apply()
 }
