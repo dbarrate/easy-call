@@ -20,11 +20,13 @@ class InCallActivity : Activity() {
     private val refresh = { runOnUiThread { render() } }
     private val ui = android.os.Handler(android.os.Looper.getMainLooper())
     private var ending = false
+    private var lastKey = ""
 
     /** Hangs up every call, shows "Ending call…" at once, and closes the screen even if the phone is slow. */
     private fun endCall() {
         ending = true
         stopVoice()
+        android.widget.Toast.makeText(this, "Ending call…", android.widget.Toast.LENGTH_SHORT).show()
         try {
             CallHolder.service?.calls?.toList()?.forEach { it.disconnect() }
             CallHolder.call?.disconnect()
@@ -79,6 +81,11 @@ class InCallActivity : Activity() {
         val number = call.details.handle?.schemeSpecificPart
         val name = Prefs.nameFor(this, number) ?: call.details.contactDisplayName ?: number ?: "Unknown caller"
 
+        @Suppress("DEPRECATION")
+        val routeNow = CallHolder.service?.callAudioState?.route
+        val key = "$name|$number|${call.state}|$over|$routeNow"
+        if (key == lastKey) return   // nothing visible changed: don't rebuild the buttons under her finger
+        lastKey = key
         root.removeAllViews()
         val ringing = call.state == Call.STATE_RINGING
         val status = if (over) "Ending call…" else when (call.state) {
@@ -127,6 +134,11 @@ class InCallActivity : Activity() {
             )
             root.addView(bigButton("END CALL", Colors.red, 36f, 140).apply {
                 setOnClickListener { endCall() }
+                // End on touch-down too, so a redraw can never swallow the tap.
+                setOnTouchListener { _, e ->
+                    if (e.action == android.view.MotionEvent.ACTION_DOWN && !ending) endCall()
+                    false
+                }
             })
         }
     }
