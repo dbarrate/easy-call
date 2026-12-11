@@ -77,6 +77,11 @@ class CallService : InCallService() {
                 }, 1000)
             }
             if (state != Call.STATE_RINGING) { stopRinging(); cancelIncomingNotification() }
+            if (state == Call.STATE_ACTIVE) SignalLog.call(this@CallService, "connected")
+            if (state == Call.STATE_DISCONNECTED && call in ringedCalls) {
+                val code = call.details?.disconnectCause?.code
+                SignalLog.call(this@CallService, "ended, cause=" + (if (code == android.telecom.DisconnectCause.MISSED) "MISSED" else code.toString()))
+            }
             if (state == Call.STATE_DISCONNECTED && call in ringedCalls &&
                 call.details?.disconnectCause?.code == android.telecom.DisconnectCause.MISSED) {
                 val num = call.details?.handle?.schemeSpecificPart ?: ""
@@ -93,6 +98,7 @@ class CallService : InCallService() {
         CallHolder.service = this
         call.registerCallback(callback)
         val number = call.details.handle?.schemeSpecificPart
+        SignalLog.call(this, (if (call.state == Call.STATE_RINGING) "ringing from " else "outgoing to ") + (Prefs.nameFor(this, number) ?: number ?: "unknown"))
         if (call.state == Call.STATE_RINGING) {
             ringedCalls.add(call)
             startRinging()

@@ -33,11 +33,76 @@ class SignalWatcher : Service() {
     private var lost = false
     private var alarmed = false
 
+    private var wifi = false
+    private var lastLogged = ""
+    private var operator = ""
+    private var serviceStateName = "?"
+
+    private fun netName(t: Int) = when (t) {
+        TelephonyManager.NETWORK_TYPE_LTE -> "LTE"
+        20 -> "5G"
+        TelephonyManager.NETWORK_TYPE_UMTS, TelephonyManager.NETWORK_TYPE_HSPA, TelephonyManager.NETWORK_TYPE_HSDPA,
+        TelephonyManager.NETWORK_TYPE_HSUPA, TelephonyManager.NETWORK_TYPE_HSPAP -> "3G"
+        TelephonyManager.NETWORK_TYPE_EDGE, TelephonyManager.NETWORK_TYPE_GPRS -> "2G"
+        TelephonyManager.NETWORK_TYPE_UNKNOWN -> "none"
+        else -> "type$t"
+    }
+
+    private fun snapshot(): String {
+        var bars = "?"
+        var net = "?"
+        var data = "?"
+        try {
+            val tm = getSystemService(TelephonyManager::class.java)
+            bars = (tm.signalStrength?.level ?: -1).toString() + "/4"
+            net = netName(tm.dataNetworkType)
+            data = when (tm.dataState) {
+                TelephonyManager.DATA_CONNECTED -> "connected"
+                TelephonyManager.DATA_CONNECTING -> "connecting"
+                TelephonyManager.DATA_DISCONNECTED -> "off"
+                else -> "other"
+            }
+        } catch (_: Exception) { }
+        return "voice=$serviceStateName bars=$bars net=$net data=$data wifi=${if (wifi) "on" else "off"}" +
+            (if (operator.isNotBlank()) " carrier=$operator" else "")
+    }
+
+    /** Writes a line to the log only when something changed. */
+    private fun logChange(why: String) {
+        val snap = snapshot()
+        SignalLog.lastSnapshot = snap
+        if (snap != lastLogged) {
+            lastLogged = snap
+            SignalLog.add(this, "$why: $snap")
+        }
+    }
+
     @Suppress("DEPRECATION")
     private val listener = object : PhoneStateListener() {
         override fun onServiceStateChanged(serviceState: ServiceState?) {
             val s = serviceState ?: return
+            serviceStateName = when (s.state) {
+                ServiceState.STATE_IN_SERVICE -> "OK"
+                ServiceState.STATE_OUT_OF_SERVICE -> "NO_SERVICE"
+                ServiceState.STATE_EMERGENCY_ONLY -> "EMERGENCY_ONLY"
+                ServiceState.STATE_POWER_OFF -> "RADIO_OFF"
+                else -> "?"
+            }
+            operator = s.operatorAlphaLong ?: ""
+            logChange("service")
             onState(s.state == ServiceState.STATE_IN_SERVICE)
+        }
+        override fun onSignalStrengthsChanged(signalStrength: android.telephony.SignalStrength?) { logChange("bars") }
+        override fun onDataConnectionStateChanged(state: Int, networkType: Int) { logChange("data") }
+    }
+
+    private val netCallback = object : android.net.ConnectivityManager.NetworkCallback() {
+        override fun onCapabilitiesChanged(network: android.net.Network, caps: android.net.NetworkCapabilities) {
+            val w = caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI)
+            if (w != wifi) { wifi = w; logChange("wifi") }
+        }
+        override fun onLost(network: android.net.Network) {
+            if (wifi) { wifi = false; logChange("wifi") }
         }
     }
 
@@ -54,8 +119,14 @@ class SignalWatcher : Service() {
         talker = Talker(this)
         if (checkSelfPermission(Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED) {
             @Suppress("DEPRECATION")
-            getSystemService(TelephonyManager::class.java).listen(listener, PhoneStateListener.LISTEN_SERVICE_STATE)
+            getSystemService(TelephonyManager::class.java).listen(
+                listener,
+                PhoneStateListener.LISTEN_SERVICE_STATE or PhoneStateListener.LISTEN_SIGNAL_STRENGTHS or
+                    PhoneStateListener.LISTEN_DATA_CONNECTION_STATE
+            )
         }
+        try { getSystemService(android.net.ConnectivityManager::class.java).registerDefaultNetworkCallback(netCallback) } catch (_: Exception) { }
+        SignalLog.add(this, "watcher started")
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
@@ -127,6 +198,7 @@ class SignalWatcher : Service() {
     override fun onDestroy() {
         @Suppress("DEPRECATION")
         try { getSystemService(TelephonyManager::class.java).listen(listener, PhoneStateListener.LISTEN_NONE) } catch (_: Exception) { }
+        try { getSystemService(android.net.ConnectivityManager::class.java).unregisterNetworkCallback(netCallback) } catch (_: Exception) { }
         handler.removeCallbacksAndMessages(null)
         stopAlarm()
         talker?.shutdown()

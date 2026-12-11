@@ -229,6 +229,28 @@ class MainActivity : Activity() {
                     }.setNegativeButton("Cancel", null).show()
             }
         })
+        content.addView(bigButton("📈 Signal log", Colors.grey, 20f, 64).apply {
+            setOnClickListener {
+                val tv = android.widget.TextView(this@MainActivity).apply {
+                    text = SignalLog.read(this@MainActivity).ifEmpty { "Nothing logged yet." }
+                    textSize = 11f
+                    typeface = android.graphics.Typeface.MONOSPACE
+                    setPadding(dp(12), dp(8), dp(12), dp(8))
+                    setTextIsSelectable(true)
+                }
+                val sv = ScrollView(this@MainActivity).apply { addView(tv); post { fullScroll(android.view.View.FOCUS_DOWN) } }
+                android.app.AlertDialog.Builder(this@MainActivity).setTitle("Signal and call log")
+                    .setView(sv)
+                    .setPositiveButton("Close", null)
+                    .setNeutralButton("Copy") { _, _ ->
+                        val cm = getSystemService(android.content.ClipboardManager::class.java)
+                        cm.setPrimaryClip(android.content.ClipData.newPlainText("log", SignalLog.read(this@MainActivity, 400)))
+                        Toast.makeText(this@MainActivity, "Copied", Toast.LENGTH_SHORT).show()
+                    }
+                    .setNegativeButton("Clear") { _, _ -> SignalLog.clear(this@MainActivity) }
+                    .show()
+            }
+        })
         content.addView(bigButton("Phone network settings", Colors.grey, 20f, 64).apply {
             setOnClickListener { startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS)) }
         })
