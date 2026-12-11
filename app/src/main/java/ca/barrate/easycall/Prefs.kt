@@ -55,4 +55,24 @@ object Prefs {
         if (d.length < 7) return false
         return buzzNumbers(c).any { it.filter { ch -> ch.isDigit() }.takeLast(10) == d }
     }
+
+    // ---- auto-answer-on-speaker contacts (stored as last 10 digits)
+    private fun key(n: String) = n.filter { it.isDigit() }.takeLast(10)
+
+    fun isAuto(c: Context, number: String?): Boolean {
+        if (number.isNullOrBlank()) return false
+        val k = key(number)
+        if (k.length < 7) return false
+        return sp(c).getStringSet("autoNums", emptySet())!!.contains(k)
+    }
+
+    fun setAuto(c: Context, number: String, on: Boolean) {
+        val s = sp(c).getStringSet("autoNums", emptySet())!!.toMutableSet()
+        if (on) s.add(key(number)) else s.remove(key(number))
+        sp(c).edit().putStringSet("autoNums", s).apply()
+    }
+
+    /** Seconds the phone rings before an auto-answer contact is picked up. */
+    fun autoDelay(c: Context) = sp(c).getInt("autoDelay", 5)
+    fun setAutoDelay(c: Context, s: Int) = sp(c).edit().putInt("autoDelay", s).apply()
 }

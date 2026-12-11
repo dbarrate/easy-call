@@ -11,7 +11,9 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.provider.ContactsContract
 import android.provider.Settings
+import android.widget.CheckBox
 import android.telecom.TelecomManager
 import android.telephony.ServiceState
 import android.telephony.TelephonyManager
@@ -32,6 +34,8 @@ class MainActivity : Activity() {
     private var statusView: TextView? = null
     private var showKeypad = false
     private var dialed = ""
+    private var pendingName: EditText? = null
+    private var pendingNum: EditText? = null
 
     private val ticker = object : Runnable {
         override fun run() { updateStatus(); handler.postDelayed(this, 4000) }
@@ -99,11 +103,16 @@ class MainActivity : Activity() {
 
         // --- favourites
         val favs = Prefs.favorites(this)
-        if (favs.isNotEmpty()) content.addView(label("Tap a name to call", 20f, Colors.grey))
+        if (favs.isNotEmpty()) {
+            content.addView(label("Tap a name to call. Hold a name to change it.", 20f, Colors.grey))
+            if (favs.any { Prefs.isAuto(this, it.second) })
+                content.addView(label("🔊 = answers itself on speakerphone", 18f, Colors.grey))
+        }
         favs.forEach { (name, number) ->
-            content.addView(bigButton("📞  $name", Colors.green, 30f, 110).apply {
+            val auto = Prefs.isAuto(this, number)
+            content.addView(bigButton("📞  $name" + if (auto) "  🔊" else "", Colors.green, 30f, 110).apply {
                 setOnClickListener { placeCall(number) }
-                setOnLongClickListener { confirmDelete(name, number); true }
+                setOnLongClickListener { favoriteMenu(name, number); true }
             })
         }
         content.addView(bigButton("+ Add a person", Colors.grey, 22f, 72).apply {
@@ -155,6 +164,14 @@ class MainActivity : Activity() {
             setOnClickListener { digitDialog() }
         })
 
+        content.addView(bigButton("Ring ${Prefs.autoDelay(this)} sec before auto-answer (tap to change)", Colors.grey, 20f, 64).apply {
+            setOnClickListener {
+                val opts = listOf(3, 5, 8, 10, 15)
+                val cur = Prefs.autoDelay(this@MainActivity)
+                Prefs.setAutoDelay(this@MainActivity, opts[(opts.indexOf(cur) + 1) % opts.size])
+                build()
+            }
+        })
         content.addView(bigButton("Phone network settings", Colors.grey, 20f, 64).apply {
             setOnClickListener { startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS)) }
         })
@@ -229,7 +246,19 @@ class MainActivity : Activity() {
         val num = EditText(this).apply {
             hint = "Phone number"; textSize = 22f; inputType = InputType.TYPE_CLASS_PHONE
         }
-        box.addView(name); box.addView(num)
+        val pick = bigButton("Pick from phone contacts", Colors.blue, 18f, 56).apply {
+            setOnClickListener {
+                pendingName = name; pendingNum = num
+                startActivityForResult(
+                    Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI), 2
+                )
+            }
+        }
+        val auto = CheckBox(this).apply {
+            text = "Answer their calls by itself on speakerphone"
+            textSize = 18f
+        }
+        box.addView(pick); box.addView(name); box.addView(num); box.addView(auto)
         AlertDialog.Builder(this)
             .setTitle("Add a person")
             .setView(box)
@@ -238,11 +267,23 @@ class MainActivity : Activity() {
                 val p = num.text.toString().trim()
                 if (n.isNotEmpty() && p.isNotEmpty()) {
                     Prefs.saveFavorites(this, Prefs.favorites(this) + (n to p))
+                    Prefs.setAuto(this, p, auto.isChecked)
                     build()
                 }
             }
             .setNegativeButton("Cancel", null)
             .show()
+    }
+
+    private fun favoriteMenu(name: String, number: String) {
+        val on = Prefs.isAuto(this, number)
+        val items = arrayOf(
+            if (on) "Turn OFF auto-answer for $name" else "Turn ON auto-answer on speakerphone for $name",
+            "Remove $name",
+        )
+        AlertDialog.Builder(this).setTitle(name).setItems(items) { _, which ->
+            if (which == 0) { Prefs.setAuto(this, number, !on); build() } else confirmDelete(name, number)
+        }.setNegativeButton("Cancel", null).show()
     }
 
     private fun addBuzzerDialog() {
@@ -276,6 +317,7 @@ class MainActivity : Activity() {
             .setTitle("Remove $name?")
             .setPositiveButton("Remove") { _, _ ->
                 Prefs.saveFavorites(this, Prefs.favorites(this).filterNot { it.first == name && it.second == number })
+                Prefs.setAuto(this, number, false)
                 build()
             }
             .setNegativeButton("Keep", null)
@@ -304,6 +346,19 @@ class MainActivity : Activity() {
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == 2 && resultCode == RESULT_OK && data?.data != null) {
+            contentResolver.query(
+                data.data!!,
+                arrayOf(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER),
+                null, null, null
+            )?.use { c ->
+                if (c.moveToFirst()) {
+                    pendingName?.setText(c.getString(0))
+                    pendingNum?.setText(c.getString(1))
+                }
+            }
+            return
+        }
         build()
     }
 

@@ -7,6 +7,9 @@ import android.app.PendingIntent
 import android.content.Intent
 import android.telecom.Call
 import android.telecom.CallAudioState
+import android.media.AudioAttributes
+import android.media.Ringtone
+import android.media.RingtoneManager
 import android.os.Handler
 import android.os.Looper
 import android.telecom.InCallService
@@ -20,6 +23,27 @@ class CallService : InCallService() {
 
     private val handler = Handler(Looper.getMainLooper())
     private val buzzerCalls = mutableSetOf<Call>()
+    private val autoCalls = mutableSetOf<Call>()
+    private var ringtone: Ringtone? = null
+
+    /** We play the ringtone ourselves (the phone's normal ringtone, follows silent/vibrate mode). */
+    private fun startRinging() {
+        if (ringtone?.isPlaying == true) return
+        val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
+        ringtone = RingtoneManager.getRingtone(this, uri)?.apply {
+            audioAttributes = AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build()
+            isLooping = true
+            play()
+        }
+    }
+
+    private fun stopRinging() {
+        ringtone?.stop()
+        ringtone = null
+    }
 
     /** Door buzzer: once connected, press the digit, then hang up. */
     private fun runBuzzer(call: Call) {
@@ -29,10 +53,10 @@ class CallService : InCallService() {
                 call.playDtmfTone(digit)
                 handler.postDelayed({ call.stopDtmfTone() }, 400)
             }
-        }, 2000)
+        }, 5000)
         handler.postDelayed({
             if (call.state != Call.STATE_DISCONNECTED) call.disconnect()
-        }, 6000)
+        }, 9000)
     }
 
     private val callback = object : Call.Callback() {
@@ -41,11 +65,11 @@ class CallService : InCallService() {
                 if (state == Call.STATE_ACTIVE) runBuzzer(call)
                 return
             }
-            if (state == Call.STATE_ACTIVE && Prefs.speaker(this@CallService)) {
+            if (state == Call.STATE_ACTIVE && (call in autoCalls || Prefs.speaker(this@CallService))) {
                 @Suppress("DEPRECATION")
                 setAudioRoute(CallAudioState.ROUTE_SPEAKER)
             }
-            if (state != Call.STATE_RINGING) cancelIncomingNotification()
+            if (state != Call.STATE_RINGING) { stopRinging(); cancelIncomingNotification() }
             CallHolder.changed()
         }
     }
@@ -58,13 +82,24 @@ class CallService : InCallService() {
         if (call.state == Call.STATE_RINGING && Prefs.isBuzzer(this, number)) {
             buzzerCalls.add(call)
             call.answer(VideoProfile.STATE_AUDIO_ONLY)
-        } else if (call.state == Call.STATE_RINGING) showIncoming() else openCallScreen()
+        } else if (call.state == Call.STATE_RINGING) {
+            startRinging()
+            showIncoming()
+            if (Prefs.isAuto(this, number)) {
+                autoCalls.add(call)
+                handler.postDelayed({
+                    if (call.state == Call.STATE_RINGING) call.answer(VideoProfile.STATE_AUDIO_ONLY)
+                }, Prefs.autoDelay(this) * 1000L)
+            }
+        } else openCallScreen()
         CallHolder.changed()
     }
 
     override fun onCallRemoved(call: Call) {
         call.unregisterCallback(callback)
         buzzerCalls.remove(call)
+        autoCalls.remove(call)
+        stopRinging()
         if (CallHolder.call == call) CallHolder.call = null
         cancelIncomingNotification()
         CallHolder.changed()
