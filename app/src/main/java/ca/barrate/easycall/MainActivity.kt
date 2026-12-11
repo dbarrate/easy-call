@@ -98,6 +98,18 @@ class MainActivity : Activity() {
                 setOnClickListener { confirmUpdate(u) }
             })
         }
+        content.addView(bigButton("⬆ Check for updates", Colors.blue, 22f, 80).apply {
+            setOnClickListener {
+                Toast.makeText(this@MainActivity, "Checking…", Toast.LENGTH_SHORT).show()
+                Updater.check(this@MainActivity) { info, err ->
+                    when {
+                        err != null -> Toast.makeText(this@MainActivity, err, Toast.LENGTH_LONG).show()
+                        info == null -> Toast.makeText(this@MainActivity, "You have the newest version", Toast.LENGTH_LONG).show()
+                        else -> { update = info; build(); confirmUpdate(info) }
+                    }
+                }
+            }
+        })
         statusView = label("", 22f).apply { setPadding(dp(8), dp(12), dp(8), dp(12)) }
         content.addView(statusView)
         updateStatus()
@@ -195,18 +207,6 @@ class MainActivity : Activity() {
                 val cur = Prefs.autoDelay(this@MainActivity)
                 Prefs.setAutoDelay(this@MainActivity, opts[(opts.indexOf(cur) + 1) % opts.size])
                 build()
-            }
-        })
-        content.addView(bigButton("Check for updates  (version ${Updater.installedCode(this)})", Colors.grey, 20f, 64).apply {
-            setOnClickListener {
-                Toast.makeText(this@MainActivity, "Checking…", Toast.LENGTH_SHORT).show()
-                Updater.check(this@MainActivity) { info, err ->
-                    when {
-                        err != null -> Toast.makeText(this@MainActivity, err, Toast.LENGTH_LONG).show()
-                        info == null -> Toast.makeText(this@MainActivity, "You have the newest version", Toast.LENGTH_LONG).show()
-                        else -> { update = info; build(); confirmUpdate(info) }
-                    }
-                }
             }
         })
         content.addView(bigButton("Phone network settings", Colors.grey, 20f, 64).apply {
