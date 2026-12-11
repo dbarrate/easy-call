@@ -53,6 +53,8 @@
             android:turnScreenOn="true"
             android:excludeFromRecents="true" />
 
+        <activity android:name=".HistoryActivity" android:exported="false" />
+
         <!-- Receives the result of installing an update -->
         <receiver android:name=".InstallResultReceiver" android:exported="false" />
 
