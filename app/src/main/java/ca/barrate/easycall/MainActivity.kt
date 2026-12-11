@@ -135,7 +135,7 @@ class MainActivity : Activity() {
             setPadding(0, dp(12), 0, dp(12))
         })
         content.addView(Switch(this).apply {
-            text = "Speakerphone when a call connects"
+            text = "Always use speakerphone on calls"
             textSize = 20f
             isChecked = Prefs.speaker(this@MainActivity)
             setOnCheckedChangeListener { _, v -> Prefs.setSpeaker(this@MainActivity, v) }

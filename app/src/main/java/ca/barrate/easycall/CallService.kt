@@ -59,15 +59,28 @@ class CallService : InCallService() {
         }, 9000)
     }
 
+    private fun wantsSpeaker(call: Call) = call in autoCalls || Prefs.speaker(this)
+
+    private fun forceSpeaker() {
+        @Suppress("DEPRECATION")
+        setAudioRoute(CallAudioState.ROUTE_SPEAKER)
+    }
+
     private val callback = object : Call.Callback() {
         override fun onStateChanged(call: Call, state: Int) {
             if (call in buzzerCalls) {
                 if (state == Call.STATE_ACTIVE) runBuzzer(call)
                 return
             }
-            if (state == Call.STATE_ACTIVE && (call in autoCalls || Prefs.speaker(this@CallService))) {
-                @Suppress("DEPRECATION")
-                setAudioRoute(CallAudioState.ROUTE_SPEAKER)
+            if (wantsSpeaker(call) && (state == Call.STATE_DIALING || state == Call.STATE_CONNECTING)) {
+                forceSpeaker()
+            }
+            if (wantsSpeaker(call) && state == Call.STATE_ACTIVE) {
+                forceSpeaker()
+                // The phone sometimes moves audio back to the earpiece right after connecting.
+                handler.postDelayed({
+                    if (call.state == Call.STATE_ACTIVE) forceSpeaker()
+                }, 1000)
             }
             if (state != Call.STATE_RINGING) { stopRinging(); cancelIncomingNotification() }
             CallHolder.changed()
@@ -91,7 +104,10 @@ class CallService : InCallService() {
                     if (call.state == Call.STATE_RINGING) call.answer(VideoProfile.STATE_AUDIO_ONLY)
                 }, Prefs.autoDelay(this) * 1000L)
             }
-        } else openCallScreen()
+        } else {
+            if (Prefs.speaker(this)) forceSpeaker()
+            openCallScreen()
+        }
         CallHolder.changed()
     }
 
