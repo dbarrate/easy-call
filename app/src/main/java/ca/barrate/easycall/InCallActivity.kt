@@ -121,9 +121,11 @@ class InCallActivity : Activity() {
             }
         } else {
             stopVoice()
+            if (Prefs.voice(this) && !ending) startVoice(endOnly = true)
             root.addView(label("🔊 Speaker is on", 24f, Color.parseColor("#F8BBD0")).apply {
-                setPadding(0, dp(24), 0, dp(8))
+                setPadding(0, dp(24), 0, dp(4))
             })
+            if (Prefs.voice(this)) root.addView(label("Or say \"end call\"", 20f, Color.parseColor("#F8BBD0")))
             root.addView(bigButton("END CALL", Colors.red, 56f, 140).apply {
                 layoutParams = LinearLayout.LayoutParams(-1, 0, 1f).apply { setMargins(0, dp(16), 0, dp(8)) }
                 setOnClickListener { endCall() }
@@ -136,9 +138,10 @@ class InCallActivity : Activity() {
         }
     }
 
-    private fun startVoice() {
+    private fun startVoice(endOnly: Boolean = false) {
         if (voice != null) return
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return
-        voice = VoiceAnswerer(this, onAnswer = { answer() }, onDecline = { decline() }).also { it.start() }
+        voice = VoiceAnswerer(this, onAnswer = { answer() }, onDecline = { if (endOnly) endCall() else decline() }, endOnly = endOnly)
+            .also { it.start() }
     }
 }

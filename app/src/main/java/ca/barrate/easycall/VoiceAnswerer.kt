@@ -14,6 +14,7 @@ class VoiceAnswerer(
     private val ctx: Context,
     private val onAnswer: () -> Unit,
     private val onDecline: () -> Unit,
+    private val endOnly: Boolean = false,   // during a call: only react to "end call" / "hang up"
 ) {
     private val handler = Handler(Looper.getMainLooper())
     private var recognizer: SpeechRecognizer? = null
@@ -70,6 +71,14 @@ class VoiceAnswerer(
     private fun check(b: Bundle?) {
         if (!running) return
         val heard = b?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION) ?: return
+        if (endOnly) {
+            val said = heard.map { it.lowercase().replace("-", " ") }
+            if (said.any { "end call" in it || "end the call" in it || "hang up" in it || "hangup" in it || "end phone call" in it }) {
+                running = false
+                onDecline()
+            }
+            return
+        }
         val words = heard.flatMap { it.lowercase().split(" ", "-", ",", ".") }.filter { it.isNotBlank() }.toSet()
         when {
             words.any { it in declineWords } -> { running = false; onDecline() }
