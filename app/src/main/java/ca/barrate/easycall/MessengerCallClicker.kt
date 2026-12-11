@@ -49,8 +49,13 @@ class MessengerCallClicker : AccessibilityService() {
                 }
             }, 12000)
         }
-        collect(root)
-        val node = find(root, if (p.video) videoRx else voiceRx) ?: return
+        val roots = mutableListOf(root)
+        try { windows?.forEach { w -> w.root?.let { r -> if (r.packageName?.toString() in MessengerCallListener.PACKAGES) roots.add(r) } } } catch (_: Exception) { }
+        roots.forEach { collect(it) }
+        if (seen.isEmpty()) seen.add("(root ${root.className}, ${root.childCount} children, ${roots.size} windows)")
+        var node: AccessibilityNodeInfo? = null
+        for (r in roots) { node = find(r, if (p.video) videoRx else voiceRx); if (node != null) break }
+        if (node == null) return
         var n: AccessibilityNodeInfo? = node
         while (n != null && !n.isClickable) n = n.parent
         if (n != null && n.performAction(AccessibilityNodeInfo.ACTION_CLICK)) {
