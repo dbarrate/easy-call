@@ -208,6 +208,10 @@ class VoiceHomeActivity : Activity() {
             NameMatch.Method.PHONE -> placePhoneCall(p.second)
             else -> {
                 val id = Prefs.messengerId(this, p.second)
+                val on = android.provider.Settings.Secure.getString(contentResolver, android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: ""
+                if (!on.contains(packageName)) {
+                    Toast.makeText(this, "Opening the chat. To start the call by itself, turn on Ali's App in Accessibility (Setup).", Toast.LENGTH_LONG).show()
+                }
                 if (!MessengerLauncher.start(this, id, m == NameMatch.Method.VIDEO)) {
                     Toast.makeText(this, "Couldn't open Messenger", Toast.LENGTH_LONG).show()
                 }
