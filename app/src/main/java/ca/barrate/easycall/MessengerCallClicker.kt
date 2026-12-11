@@ -41,19 +41,20 @@ class MessengerCallClicker : AccessibilityService() {
                     collect(rootInActiveWindow ?: return@postDelayed)
                     MessengerLauncher.pending = null
                     MessengerLauncher.saveReport(applicationContext,
-                        "Looked at Messenger ${event.packageName} for 12s, no call button. Saw:\n" + seen.joinToString("\n").ifEmpty { "(nothing)" })
+                        "Gave up at step ${p.stage} (0=search, 1=pick ${p.name ?: "chat"}, 2=call button). Saw:\n" + seen.joinToString("\n").ifEmpty { "(nothing)" })
                     android.widget.Toast.makeText(
                         applicationContext,
                         "Couldn't find Messenger's call button. Open Setup to see what I saw.",
                         android.widget.Toast.LENGTH_LONG
                     ).show()
                 }
-            }, 12000)
+            }, if (p.name != null) 28000L else 12000L)
         }
         val roots = mutableListOf(root)
         try { windows?.forEach { w -> w.root?.let { r -> if (r.packageName?.toString() in MessengerCallListener.PACKAGES) roots.add(r) } } } catch (_: Exception) { }
         roots.forEach { collect(it) }
         if (seen.isEmpty()) seen.add("(root ${root.className}, ${root.childCount} children, ${roots.size} windows)")
+        if (p.name != null && p.stage < 2) { searchStep(p, roots); return }
         var node: AccessibilityNodeInfo? = null
         for (r in roots) { node = find(r, if (p.video) videoRx else voiceRx); if (node != null) break }
         if (node == null) return
@@ -63,6 +64,52 @@ class MessengerCallClicker : AccessibilityService() {
             MessengerLauncher.pending = null
             listOf(2000L, 4000L, 7000L).forEach { d ->
                 android.os.Handler(mainLooper).postDelayed({ ExtCalls.forceSpeaker(applicationContext) }, d)
+            }
+        }
+    }
+
+    private fun label(n: AccessibilityNodeInfo): String =
+        (n.text?.toString() ?: n.contentDescription?.toString() ?: "").trim()
+
+    private fun findNode(node: AccessibilityNodeInfo, depth: Int = 0, pred: (AccessibilityNodeInfo) -> Boolean): AccessibilityNodeInfo? {
+        if (depth > 30) return null
+        if (pred(node)) return node
+        for (i in 0 until node.childCount) {
+            val c = node.getChild(i) ?: continue
+            findNode(c, depth + 1, pred)?.let { return it }
+        }
+        return null
+    }
+
+    private fun tap(n: AccessibilityNodeInfo): Boolean {
+        var x: AccessibilityNodeInfo? = n
+        while (x != null && !x.isClickable) x = x.parent
+        return (x ?: n).performAction(AccessibilityNodeInfo.ACTION_CLICK)
+    }
+
+    /** Steps 0 and 1 when she only has a name: type it into Messenger's search, then open the matching chat. */
+    private fun searchStep(p: MessengerLauncher.Pending, roots: List<AccessibilityNodeInfo>) {
+        val name = p.name ?: return
+        if (p.stage == 0) {
+            for (r in roots) {
+                val edit = findNode(r) { it.isEditable || it.className?.toString()?.contains("EditText") == true }
+                if (edit != null) {
+                    edit.performAction(AccessibilityNodeInfo.ACTION_FOCUS)
+                    val args = android.os.Bundle().apply {
+                        putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, name)
+                    }
+                    if (edit.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)) p.stage = 1
+                    return
+                }
+            }
+            for (r in roots) {
+                val btn = findNode(r) { label(it).contains("search", true) && label(it).length <= 40 }
+                if (btn != null && tap(btn)) return
+            }
+        } else if (p.stage == 1) {
+            for (r in roots) {
+                val row = findNode(r) { !it.isEditable && label(it).contains(name, true) }
+                if (row != null && tap(row)) { p.stage = 2; return }
             }
         }
     }

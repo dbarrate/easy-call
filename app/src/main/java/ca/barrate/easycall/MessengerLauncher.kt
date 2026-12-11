@@ -8,7 +8,7 @@ import android.os.Looper
 
 /** Opens the Messenger chat for a person; the accessibility helper then presses the call button. */
 object MessengerLauncher {
-    class Pending(val video: Boolean, val expires: Long)
+    class Pending(val video: Boolean, val expires: Long, val name: String? = null) { @Volatile var stage = 0 }
 
     @Volatile var pending: Pending? = null
 
@@ -23,27 +23,29 @@ object MessengerLauncher {
             try { ctx.packageManager.getPackageInfo(it, 0); true } catch (_: Exception) { false }
         }
 
-    /** Returns false if Messenger isn't installed or the chat couldn't be opened. */
+    /** Returns false if Messenger isn't installed or couldn't be opened. A plain name (spaces) is searched for inside Messenger. */
     fun start(ctx: Context, id: String, video: Boolean): Boolean {
         val pkg = installedPackage(ctx) ?: return false
-        val tries = listOf("https://m.me/$id", "fb-messenger://user-thread/$id")
         val app = ctx.applicationContext
-        saveReport(app, "Started a Messenger call attempt. Waiting for the helper to report.")
-        for (u in tries) {
+        val byName = !Regex("[A-Za-z0-9._-]+").matches(id)
+        saveReport(app, if (byName) "Started: searching Messenger for \"$id\". Waiting for the helper." else "Started: opening chat link. Waiting for the helper.")
+        val mine = Pending(video, System.currentTimeMillis() + (if (byName) 40_000 else 25_000), if (byName) id else null)
+        val tries: List<Intent> = if (byName) {
+            listOfNotNull(app.packageManager.getLaunchIntentForPackage(pkg))
+        } else {
+            listOf("https://m.me/$id", "fb-messenger://user-thread/$id").map { Intent(Intent.ACTION_VIEW, Uri.parse(it)).setPackage(pkg) }
+        }
+        for (intent in tries) {
             try {
-                val mine = Pending(video, System.currentTimeMillis() + 25_000)
                 pending = mine
                 Handler(Looper.getMainLooper()).postDelayed({
                     if (pending === mine) {
                         pending = null
-                        saveReport(app, "The helper received NO screen information from Messenger in 14 seconds. " +
+                        saveReport(app, "The helper received NO screen information from Messenger. " +
                             "Turn Ali's App off and on again in Accessibility, then try again.")
                     }
-                }, 14000)
-                ctx.startActivity(
-                    Intent(Intent.ACTION_VIEW, Uri.parse(u)).setPackage(pkg)
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                )
+                }, if (byName) 30000L else 14000L)
+                ctx.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 return true
             } catch (_: Exception) { }
         }
