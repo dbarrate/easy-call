@@ -133,7 +133,7 @@ class SignalWatcher : Service() {
 
     private fun baseNote(text: String): Notification {
         val open = PendingIntent.getActivity(
-            this, 0, Intent(this, VoiceHomeActivity::class.java), PendingIntent.FLAG_IMMUTABLE
+            this, 0, Intent(this, HomeActivity::class.java), PendingIntent.FLAG_IMMUTABLE
         )
         return Notification.Builder(this, "watch")
             .setSmallIcon(android.R.drawable.stat_sys_phone_call)

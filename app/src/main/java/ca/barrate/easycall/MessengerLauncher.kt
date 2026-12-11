@@ -8,7 +8,7 @@ import android.os.Looper
 
 /** Opens the Messenger chat for a person; the accessibility helper then presses the call button. */
 object MessengerLauncher {
-    class Pending(val video: Boolean, val expires: Long, val name: String? = null, val fallback: String? = null) { @Volatile var stage = 0 }
+    class Pending(val video: Boolean, val expires: Long, val name: String? = null, val fallback: String? = null, val message: String? = null) { @Volatile var stage = 0 }
 
     @Volatile var pending: Pending? = null
 
@@ -40,12 +40,12 @@ object MessengerLauncher {
         }
 
     /** Returns false if Messenger isn't installed or couldn't be opened. A plain name (spaces) is searched for inside Messenger. */
-    fun start(ctx: Context, id: String, video: Boolean, fallback: String? = null): Boolean {
+    fun start(ctx: Context, id: String, video: Boolean, fallback: String? = null, message: String? = null): Boolean {
         val pkg = installedPackage(ctx) ?: return false
         val app = ctx.applicationContext
         val byName = !Regex("[A-Za-z0-9._-]+").matches(id)
         saveReport(app, if (byName) "Started: searching Messenger for \"$id\". Waiting for the helper." else "Started: opening chat link. Waiting for the helper.")
-        val mine = Pending(video, System.currentTimeMillis() + (if (byName) 40_000 else 25_000), if (byName) id else null, fallback)
+        val mine = Pending(video, System.currentTimeMillis() + (if (byName) 40_000 else 25_000) + (if (message != null) 15_000 else 0), if (byName) id else null, fallback, message)
         val tries: List<Intent> = if (byName) {
             listOfNotNull(app.packageManager.getLaunchIntentForPackage(pkg))
         } else {
@@ -61,7 +61,7 @@ object MessengerLauncher {
                             "Turn Ali's App off and on again in Accessibility, then try again.")
                         fallbackCall(app, mine.fallback)
                     }
-                }, if (byName) 30000L else 14000L)
+                }, if (message != null) 30000L else if (byName) 30000L else 14000L)
                 ctx.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 return true
             } catch (_: Exception) { }

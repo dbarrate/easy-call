@@ -49,13 +49,14 @@ class MessengerCallClicker : AccessibilityService() {
                     ).show()
                     MessengerLauncher.fallbackCall(applicationContext, p.fallback)
                 }
-            }, if (p.name != null) 28000L else 12000L)
+            }, if (p.message != null) 22000L else if (p.name != null) 28000L else 12000L)
         }
         val roots = mutableListOf(root)
         try { windows?.forEach { w -> w.root?.let { r -> if (r.packageName?.toString() in MessengerCallListener.PACKAGES) roots.add(r) } } } catch (_: Exception) { }
         roots.forEach { collect(it) }
         if (seen.isEmpty()) seen.add("(root ${root.className}, ${root.childCount} children, ${roots.size} windows)")
         if (p.name != null && p.stage < 2) { searchStep(p, roots); return }
+        if (p.message != null) { messageStep(p, roots); return }
         var node: AccessibilityNodeInfo? = null
         for (r in roots) { node = find(r, if (p.video) videoRx else voiceRx); if (node != null) break }
         if (node == null) return
@@ -86,6 +87,32 @@ class MessengerCallClicker : AccessibilityService() {
         var x: AccessibilityNodeInfo? = n
         while (x != null && !x.isClickable) x = x.parent
         return (x ?: n).performAction(AccessibilityNodeInfo.ACTION_CLICK)
+    }
+
+    /** Sending a Messenger text: type it into the message box, then press Send. */
+    private fun messageStep(p: MessengerLauncher.Pending, roots: List<AccessibilityNodeInfo>) {
+        val msg = p.message ?: return
+        if (p.stage < 3) {
+            for (r in roots) {
+                val edit = findNode(r) { it.isEditable || it.className?.toString()?.contains("EditText") == true }
+                if (edit != null) {
+                    edit.performAction(AccessibilityNodeInfo.ACTION_FOCUS)
+                    val args = android.os.Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, msg) }
+                    if (edit.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)) p.stage = 3
+                    return
+                }
+            }
+        } else {
+            val sendRx = Regex("(?i)^send( message)?$")
+            for (r in roots) {
+                val btn = findNode(r) { sendRx.matches(label(it)) && it.isClickable || (it.contentDescription?.toString()?.let { d -> sendRx.matches(d.trim()) } == true) }
+                if (btn != null && tap(btn)) {
+                    MessengerLauncher.pending = null
+                    MessengerLauncher.saveReport(applicationContext, "Messenger text: typed the message and pressed Send.")
+                    return
+                }
+            }
+        }
     }
 
     /** Steps 0 and 1 when she only has a name: type it into Messenger's search, then open the matching chat. */

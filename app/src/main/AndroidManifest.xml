@@ -2,6 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.CALL_PHONE" />
+    <uses-permission android:name="android.permission.SEND_SMS" />
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
     <uses-permission android:name="android.permission.READ_CALL_LOG" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
@@ -20,6 +21,11 @@
         <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
         <package android:name="com.facebook.orca" />
         <package android:name="com.facebook.mlite" />
+        <package android:name="com.facebook.katana" />
+        <package android:name="com.facebook.lite" />
+        <package android:name="com.instagram.android" />
+        <package android:name="com.google.android.gm" />
+        <package android:name="com.google.android.gm.lite" />
     </queries>
 
     <application
@@ -53,7 +59,7 @@
 
         <!-- Her front screen: talk to it. Also qualifies as a home screen. -->
         <activity
-            android:name=".VoiceHomeActivity"
+            android:name=".HomeActivity"
             android:exported="true"
             android:launchMode="singleTask">
             <intent-filter>
@@ -66,6 +72,9 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+        <activity android:name=".VoiceHomeActivity" android:exported="false" />
+        <activity android:name=".TextActivity" android:exported="false" />
+        <activity android:name=".SocialActivity" android:exported="false" />
 
         <!-- The call screen (ringing, dialing, in call) -->
         <activity
