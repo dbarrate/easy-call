@@ -135,7 +135,7 @@ class TextActivity : Activity() {
                 listening = false
                 if (results != null) onHeard(results) else { error = OneShotListener.errorWords(err); failed() }
             }
-        }, 350)
+        }, 1000)
     }
 
     private fun failed() {

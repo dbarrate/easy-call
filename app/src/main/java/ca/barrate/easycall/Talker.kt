@@ -20,7 +20,7 @@ class Talker(ctx: Context) {
     init {
         tts = TextToSpeech(ctx.applicationContext) { status ->
             ok = status == TextToSpeech.SUCCESS
-            if (ok) tts?.language = Locale.getDefault()
+            if (ok) { tts?.language = Locale.getDefault(); tts?.setSpeechRate(Prefs.speechRate(ctx)) }
             tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                 override fun onStart(utteranceId: String?) {}
                 override fun onDone(utteranceId: String?) { main.post { after.remove(utteranceId)?.invoke() } }

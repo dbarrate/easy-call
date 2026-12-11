@@ -217,6 +217,17 @@ class MainActivity : Activity() {
             setOnCheckedChangeListener { _, v -> Prefs.setSignalAlarm(this@MainActivity, v) }
             setPadding(0, dp(12), 0, dp(12))
         })
+        val rate = Prefs.speechRate(this)
+        val rateName = when { rate < 0.7f -> "very slow"; rate < 0.9f -> "slow"; else -> "normal" }
+        content.addView(bigButton("🗣 Voice speed: $rateName (tap to change)", Colors.grey, 18f, 64).apply {
+            setOnClickListener {
+                val next = when { rate < 0.7f -> 0.8f; rate < 0.9f -> 1.0f; else -> 0.65f }
+                Prefs.setSpeechRate(this@MainActivity, next)
+                val t = Talker(this@MainActivity)
+                t.say("This is how fast I will talk.") { t.shutdown() }
+                build()
+            }
+        })
         val helpNow = Prefs.help(this)
         content.addView(bigButton("🆘 Help contact: " + (helpNow?.first ?: "not set"), Colors.grey, 20f, 64).apply {
             setOnClickListener {

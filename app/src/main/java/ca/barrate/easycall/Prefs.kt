@@ -117,4 +117,8 @@ object Prefs {
     }
     fun setHelp(c: Context, h: Pair<String, String>?) =
         sp(c).edit().putString("help", if (h == null) "" else h.first + "|" + h.second).apply()
+
+    /** How fast the app talks: 0.65 very slow, 0.8 slow, 1.0 normal. */
+    fun speechRate(c: Context) = sp(c).getFloat("speechRate", 0.8f)
+    fun setSpeechRate(c: Context, r: Float) = sp(c).edit().putFloat("speechRate", r).apply()
 }
