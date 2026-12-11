@@ -45,7 +45,7 @@ class CallService : InCallService() {
         ringtone = null
     }
 
-    /** Door buzzer: once connected, press the digit, then hang up. */
+    /** Door buzzer: once connected, wait 10 seconds (so she can talk), then press the digit. */
     private fun runBuzzer(call: Call) {
         val digit = Prefs.buzzDigit(this).firstOrNull() ?: '9'
         handler.postDelayed({
@@ -53,10 +53,7 @@ class CallService : InCallService() {
                 call.playDtmfTone(digit)
                 handler.postDelayed({ call.stopDtmfTone() }, 400)
             }
-        }, 5000)
-        handler.postDelayed({
-            if (call.state != Call.STATE_DISCONNECTED) call.disconnect()
-        }, 9000)
+        }, 10000)
     }
 
     private fun wantsSpeaker(call: Call) = call in autoCalls || Prefs.speaker(this)
@@ -68,10 +65,7 @@ class CallService : InCallService() {
 
     private val callback = object : Call.Callback() {
         override fun onStateChanged(call: Call, state: Int) {
-            if (call in buzzerCalls) {
-                if (state == Call.STATE_ACTIVE) runBuzzer(call)
-                return
-            }
+            if (call in buzzerCalls && state == Call.STATE_ACTIVE) runBuzzer(call)
             if (wantsSpeaker(call) && (state == Call.STATE_DIALING || state == Call.STATE_CONNECTING)) {
                 forceSpeaker()
             }
@@ -92,13 +86,12 @@ class CallService : InCallService() {
         CallHolder.service = this
         call.registerCallback(callback)
         val number = call.details.handle?.schemeSpecificPart
-        if (call.state == Call.STATE_RINGING && Prefs.isBuzzer(this, number)) {
-            buzzerCalls.add(call)
-            call.answer(VideoProfile.STATE_AUDIO_ONLY)
-        } else if (call.state == Call.STATE_RINGING) {
+        if (call.state == Call.STATE_RINGING) {
             startRinging()
             showIncoming()
-            if (Prefs.isAuto(this, number)) {
+            val buzzer = Prefs.isBuzzer(this, number)
+            if (buzzer) buzzerCalls.add(call)
+            if (buzzer || Prefs.isAuto(this, number)) {
                 autoCalls.add(call)
                 handler.postDelayed({
                     if (call.state == Call.STATE_RINGING) call.answer(VideoProfile.STATE_AUDIO_ONLY)

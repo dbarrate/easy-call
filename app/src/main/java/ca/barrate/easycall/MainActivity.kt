@@ -151,7 +151,7 @@ class MainActivity : Activity() {
         // --- door buzzer
         content.addView(label("Door buzzer", 20f, Colors.grey).apply { setPadding(0, dp(24), 0, dp(4)) })
         content.addView(Switch(this).apply {
-            text = "Auto-answer these numbers and press ${Prefs.buzzDigit(this@MainActivity)} to open the door"
+            text = "Door buzzer: ring, answer on speaker, then press ${Prefs.buzzDigit(this@MainActivity)} after 10 seconds"
             textSize = 20f
             isChecked = Prefs.buzzEnabled(this@MainActivity)
             setOnCheckedChangeListener { _, v -> Prefs.setBuzzEnabled(this@MainActivity, v) }
