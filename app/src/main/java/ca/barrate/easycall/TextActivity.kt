@@ -121,9 +121,15 @@ class TextActivity : Activity() {
         if (!l.available()) { error = "This phone has no voice recognition. Tap instead."; status = "Voice isn't available"; render(); return }
         listening = true
         heard = ""; error = ""
-        status = "🎤 LISTENING… speak now"
+        status = "🎤 Get ready…"
         render()
-        try { ToneGenerator(AudioManager.STREAM_MUSIC, 80).startTone(ToneGenerator.TONE_PROP_BEEP, 150) } catch (_: Exception) { }
+        l.onReady = {
+            if (active && listening) {
+                status = "🎤 LISTENING… speak now"
+                render()
+                try { ToneGenerator(AudioManager.STREAM_MUSIC, 80).startTone(ToneGenerator.TONE_PROP_BEEP, 150) } catch (_: Exception) { }
+            }
+        }
         l.onPartial = { heard = it; heardView?.text = "I hear: $it" }
         l.onLevel = { db ->
             levelBar?.let { bar ->
@@ -136,7 +142,7 @@ class TextActivity : Activity() {
                 listening = false
                 if (results != null) onHeard(results) else { error = OneShotListener.errorWords(err); failed() }
             }
-        }, 1000)
+        }, 150)
     }
 
     private fun failed() {

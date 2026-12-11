@@ -12,6 +12,7 @@ class OneShotListener(private val ctx: Context) {
     private var r: SpeechRecognizer? = null
     var onLevel: ((Float) -> Unit)? = null
     var onPartial: ((String) -> Unit)? = null
+    var onReady: (() -> Unit)? = null
 
     fun available() = SpeechRecognizer.isRecognitionAvailable(ctx)
 
@@ -50,7 +51,7 @@ class OneShotListener(private val ctx: Context) {
             override fun onPartialResults(partialResults: Bundle?) {
                 partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.let { onPartial?.invoke(it) }
             }
-            override fun onReadyForSpeech(params: Bundle?) {}
+            override fun onReadyForSpeech(params: Bundle?) { onReady?.invoke() }
             override fun onBeginningOfSpeech() {}
             override fun onBufferReceived(buffer: ByteArray?) {}
             override fun onEndOfSpeech() {}

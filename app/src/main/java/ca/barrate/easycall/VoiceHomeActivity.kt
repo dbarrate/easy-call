@@ -295,9 +295,8 @@ class VoiceHomeActivity : Activity() {
         errorText = ""
         heardText = ""
         listening = true
-        status = "🎤 LISTENING… speak now"
+        status = "🎤 Get ready…"
         render()
-        beep()
         r.setRecognitionListener(object : RecognitionListener {
             override fun onResults(results: Bundle?) {
                 if (delivered || !active) return
@@ -332,7 +331,12 @@ class VoiceHomeActivity : Activity() {
                 val l = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                 if (!l.isNullOrEmpty()) { heardText = l[0]; heardView?.text = "I hear: " + l[0] }
             }
-            override fun onReadyForSpeech(params: Bundle?) {}
+            override fun onReadyForSpeech(params: Bundle?) {
+                if (!active || delivered) return
+                status = "🎤 LISTENING… speak now"
+                render()
+                beep()
+            }
             override fun onBeginningOfSpeech() {}
             override fun onBufferReceived(buffer: ByteArray?) {}
             override fun onEndOfSpeech() {}
@@ -357,7 +361,7 @@ class VoiceHomeActivity : Activity() {
                     render()
                 }
             }
-        }, 1000)
+        }, 150)
     }
 
     // ------------------------------------------------------------ screen
