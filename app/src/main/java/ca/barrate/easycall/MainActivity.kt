@@ -11,7 +11,10 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.content.ContentResolver
+import android.provider.CallLog
 import android.provider.ContactsContract
+import android.text.format.DateUtils
 import android.provider.Settings
 import android.widget.CheckBox
 import android.telecom.TelecomManager
@@ -33,6 +36,7 @@ class MainActivity : Activity() {
     private val handler = Handler(Looper.getMainLooper())
     private var statusView: TextView? = null
     private var showKeypad = false
+    private var showAllHistory = false
     private var dialed = ""
     private var pendingName: EditText? = null
     private var pendingNum: EditText? = null
@@ -125,6 +129,9 @@ class MainActivity : Activity() {
         })
         if (showKeypad) buildKeypad()
 
+        // --- call history
+        buildHistory()
+
         // --- settings
         content.addView(label("Settings", 20f, Colors.grey).apply { setPadding(0, dp(24), 0, dp(4)) })
         content.addView(Switch(this).apply {
@@ -175,6 +182,57 @@ class MainActivity : Activity() {
         content.addView(bigButton("Phone network settings", Colors.grey, 20f, 64).apply {
             setOnClickListener { startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS)) }
         })
+    }
+
+    private fun buildHistory() {
+        if (checkSelfPermission(Manifest.permission.READ_CALL_LOG) != PackageManager.PERMISSION_GRANTED) return
+        content.addView(label("Recent calls", 24f, Color.BLACK, bold = true).apply { setPadding(0, dp(24), 0, dp(4)) })
+        val limit = if (showAllHistory) 40 else 8
+        val args = Bundle().apply {
+            putInt(ContentResolver.QUERY_ARG_LIMIT, limit)
+            putStringArray(ContentResolver.QUERY_ARG_SORT_COLUMNS, arrayOf(CallLog.Calls.DATE))
+            putInt(ContentResolver.QUERY_ARG_SORT_DIRECTION, ContentResolver.QUERY_SORT_DIRECTION_DESCENDING)
+        }
+        var count = 0
+        try {
+            contentResolver.query(
+                CallLog.Calls.CONTENT_URI,
+                arrayOf(CallLog.Calls.NUMBER, CallLog.Calls.TYPE, CallLog.Calls.DATE, CallLog.Calls.CACHED_NAME),
+                args, null
+            )?.use { c ->
+                while (c.moveToNext()) {
+                    count++
+                    val number = c.getString(0) ?: ""
+                    val type = c.getInt(1)
+                    val whenText = DateUtils.getRelativeTimeSpanString(
+                        c.getLong(2), System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS,
+                        DateUtils.FORMAT_ABBREV_RELATIVE
+                    ).toString() + "  ·  " + DateUtils.formatDateTime(
+                        this, c.getLong(2), DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_ALL
+                    )
+                    val name = Prefs.nameFor(this, number) ?: c.getString(3)?.takeIf { it.isNotBlank() }
+                        ?: number.ifBlank { "Unknown caller" }
+                    val (arrow, what, color) = when (type) {
+                        CallLog.Calls.MISSED_TYPE -> Triple("✖", "Missed", Colors.red)
+                        CallLog.Calls.REJECTED_TYPE -> Triple("✖", "Declined", Colors.red)
+                        CallLog.Calls.OUTGOING_TYPE -> Triple("↗", "Called", Colors.grey)
+                        CallLog.Calls.BLOCKED_TYPE -> Triple("✖", "Blocked", Colors.red)
+                        else -> Triple("↙", "Received", Colors.grey)
+                    }
+                    content.addView(bigButton("$arrow  $name\n$what · $whenText", color, 20f, 84).apply {
+                        gravity = Gravity.START or Gravity.CENTER_VERTICAL
+                        setPadding(dp(20), 0, dp(12), 0)
+                        if (number.isNotBlank()) setOnClickListener { placeCall(number) }
+                    })
+                }
+            }
+        } catch (_: Exception) { }
+        if (count == 0) content.addView(label("No calls yet", 20f, Colors.grey))
+        if (count >= limit || showAllHistory) {
+            content.addView(bigButton(if (showAllHistory) "Show fewer" else "Show more", Colors.blue, 20f, 64).apply {
+                setOnClickListener { showAllHistory = !showAllHistory; build() }
+            })
+        }
     }
 
     private fun buildKeypad() {
@@ -339,6 +397,7 @@ class MainActivity : Activity() {
     private fun missingPermissions(): List<String> = listOf(
         Manifest.permission.CALL_PHONE,
         Manifest.permission.READ_PHONE_STATE,
+        Manifest.permission.READ_CALL_LOG,
         Manifest.permission.RECORD_AUDIO,
         Manifest.permission.POST_NOTIFICATIONS,
     ).filter { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }
