@@ -92,6 +92,7 @@ class MainActivity : Activity() {
         content.removeAllViews()
 
         content.addView(label("Ali's App", 34f, Colors.pink, bold = true))
+        content.addView(versionLabel())
         update?.let { u ->
             content.addView(bigButton("⬆ New version available. Tap to update", Colors.blue, 22f, 80).apply {
                 setOnClickListener { confirmUpdate(u) }

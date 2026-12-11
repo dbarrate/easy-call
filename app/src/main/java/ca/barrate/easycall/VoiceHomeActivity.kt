@@ -325,6 +325,7 @@ class VoiceHomeActivity : Activity() {
         levelBar = null
         scroll.setBackgroundColor(if (listening) Colors.bgListening else Colors.bg)
         content.addView(label("Ali's App", 32f, Colors.pink, bold = true))
+        content.addView(versionLabel())
         if (status.isNotEmpty()) {
             content.addView(label(status, 28f, if (listening) Colors.red else Colors.blue, bold = true).apply {
                 setPadding(0, dp(16), 0, dp(8))

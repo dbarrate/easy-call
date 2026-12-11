@@ -52,3 +52,8 @@ object Colors {
     val bg = Color.parseColor("#FFF6F8")
     val bgListening = Color.parseColor("#FFE3E7")
 }
+
+fun Context.versionLabel(): TextView {
+    val v = try { packageManager.getPackageInfo(packageName, 0).versionName } catch (_: Exception) { "?" }
+    return label("Version $v", 16f, Colors.grey).apply { setPadding(0, dp(16), 0, dp(8)) }
+}
