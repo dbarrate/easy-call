@@ -132,6 +132,9 @@ class MainActivity : Activity() {
         // --- call history
         buildHistory()
 
+        // --- Messenger calls
+        buildMessenger()
+
         // --- settings
         content.addView(label("Settings", 20f, Colors.grey).apply { setPadding(0, dp(24), 0, dp(4)) })
         content.addView(Switch(this).apply {
@@ -233,6 +236,49 @@ class MainActivity : Activity() {
                 setOnClickListener { showAllHistory = !showAllHistory; build() }
             })
         }
+    }
+
+    private fun listenerEnabled(): Boolean =
+        (Settings.Secure.getString(contentResolver, "enabled_notification_listeners") ?: "")
+            .contains(packageName)
+
+    private fun buildMessenger() {
+        content.addView(label("Messenger calls", 20f, Colors.grey).apply { setPadding(0, dp(24), 0, dp(4)) })
+        if (!listenerEnabled()) {
+            content.addView(bigButton("Turn on Messenger call help", Colors.blue, 22f, 80).apply {
+                setOnClickListener { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
+            })
+            content.addView(label("Find Easy Call in the list and switch it on.", 18f, Colors.grey))
+        } else {
+            content.addView(label("✅ Messenger calls get the big buttons", 18f, Colors.green))
+        }
+        content.addView(label("Answer these Messenger people by themselves:", 18f, Colors.grey).apply { setPadding(0, dp(8), 0, 0) })
+        Prefs.autoNames(this).forEach { n ->
+            content.addView(bigButton("🔊  $n   (hold to remove)", Colors.grey, 20f, 64).apply {
+                setOnLongClickListener {
+                    Prefs.saveAutoNames(this@MainActivity, Prefs.autoNames(this@MainActivity) - n); build(); true
+                }
+            })
+        }
+        content.addView(bigButton("+ Add a Messenger name", Colors.grey, 20f, 64).apply {
+            setOnClickListener {
+                val name = EditText(this@MainActivity).apply { hint = "Name exactly as Messenger shows it"; textSize = 22f }
+                val box = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(10), dp(20), 0) }
+                box.addView(name)
+                AlertDialog.Builder(this@MainActivity).setTitle("Messenger name").setView(box)
+                    .setPositiveButton("Save") { _, _ ->
+                        val n = name.text.toString().trim()
+                        if (n.isNotEmpty()) { Prefs.saveAutoNames(this@MainActivity, Prefs.autoNames(this@MainActivity) + n); build() }
+                    }.setNegativeButton("Cancel", null).show()
+            }
+        })
+        content.addView(Switch(this).apply {
+            text = "Also auto-answer VIDEO calls\n(this turns her camera on)"
+            textSize = 18f
+            isChecked = Prefs.autoVideo(this@MainActivity)
+            setOnCheckedChangeListener { _, v -> Prefs.setAutoVideo(this@MainActivity, v) }
+            setPadding(0, dp(12), 0, dp(12))
+        })
     }
 
     private fun buildKeypad() {

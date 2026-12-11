@@ -75,4 +75,20 @@ object Prefs {
     /** Seconds the phone rings before an auto-answer contact is picked up. */
     fun autoDelay(c: Context) = sp(c).getInt("autoDelay", 5)
     fun setAutoDelay(c: Context, s: Int) = sp(c).edit().putInt("autoDelay", s).apply()
+
+    // ---- Messenger calls: auto-answer by name
+    fun autoNames(c: Context): List<String> =
+        sp(c).getString("autoNames", "")!!.split("\n").filter { it.isNotBlank() }
+
+    fun saveAutoNames(c: Context, l: List<String>) =
+        sp(c).edit().putString("autoNames", l.joinToString("\n")).apply()
+
+    fun isAutoName(c: Context, title: String?): Boolean {
+        if (title.isNullOrBlank()) return false
+        return autoNames(c).any { title.contains(it.trim(), ignoreCase = true) }
+    }
+
+    /** Off by default: auto-answering a video call would switch her camera on. */
+    fun autoVideo(c: Context) = sp(c).getBoolean("autoVideo", false)
+    fun setAutoVideo(c: Context, v: Boolean) = sp(c).edit().putBoolean("autoVideo", v).apply()
 }
