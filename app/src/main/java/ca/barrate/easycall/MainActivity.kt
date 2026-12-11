@@ -91,7 +91,7 @@ class MainActivity : Activity() {
     private fun build() {
         content.removeAllViews()
 
-        content.addView(label("Easy Call", 34f, Color.BLACK, bold = true))
+        content.addView(label("Ali's App", 34f, Color.BLACK, bold = true))
         update?.let { u ->
             content.addView(bigButton("⬆ New version available. Tap to update", Colors.blue, 22f, 80).apply {
                 setOnClickListener { confirmUpdate(u) }
@@ -104,7 +104,7 @@ class MainActivity : Activity() {
         // --- setup steps (only shown until done)
         if (!isDefaultDialer()) {
             content.addView(label("One-time setup", 20f, Colors.grey))
-            content.addView(bigButton("Step 1: Make Easy Call my phone app", Colors.blue, 22f, 90).apply {
+            content.addView(bigButton("Step 1: Make Ali's App my phone app", Colors.blue, 22f, 90).apply {
                 setOnClickListener { requestDialerRole() }
             })
         }
@@ -222,7 +222,7 @@ class MainActivity : Activity() {
             content.addView(bigButton("Turn on Messenger call help", Colors.blue, 22f, 80).apply {
                 setOnClickListener { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
             })
-            content.addView(label("Find Easy Call in the list and switch it on.", 18f, Colors.grey))
+            content.addView(label("Find Ali's App in the list and switch it on.", 18f, Colors.grey))
         } else {
             content.addView(label("✅ Messenger calls get the big buttons", 18f, Colors.green))
         }
@@ -392,7 +392,7 @@ class MainActivity : Activity() {
 
     private fun confirmUpdate(info: Updater.Info) {
         AlertDialog.Builder(this)
-            .setTitle("Update Easy Call?")
+            .setTitle("Update Ali's App?")
             .setMessage("A newer version is ready. It will download, then Android asks you to tap Install. Your people and settings are kept.")
             .setPositiveButton("Update") { _, _ ->
                 if (Updater.allowedToInstall(this)) {
@@ -401,7 +401,7 @@ class MainActivity : Activity() {
                         if (err != null) Toast.makeText(this, err, Toast.LENGTH_LONG).show()
                     }
                 } else {
-                    Toast.makeText(this, "Allow installs for Easy Call, then tap Update again", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, "Allow installs for Ali's App, then tap Update again", Toast.LENGTH_LONG).show()
                 }
             }
             .setNegativeButton("Not now", null)

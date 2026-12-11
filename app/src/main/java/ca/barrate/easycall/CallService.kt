@@ -16,7 +16,7 @@ import android.telecom.InCallService
 import android.telecom.VideoProfile
 
 /**
- * Android hands every call (incoming and outgoing) to this service once Easy Call
+ * Android hands every call (incoming and outgoing) to this service once Ali's App
  * is the phone app. It opens our big-button call screen.
  */
 class CallService : InCallService() {

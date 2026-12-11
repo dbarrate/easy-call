@@ -1,4 +1,4 @@
-# Easy Call
+# Ali's App
 
 Big-button phone app for Android 10+.
 
