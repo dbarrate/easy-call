@@ -85,6 +85,7 @@ class TextActivity : Activity() {
         handler.removeCallbacksAndMessages(null)
         listening = false
         talker?.stop()
+        listener?.cancelRetries()
         listener?.stop()
     }
 

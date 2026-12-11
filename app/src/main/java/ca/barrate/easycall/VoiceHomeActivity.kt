@@ -140,6 +140,7 @@ class VoiceHomeActivity : Activity() {
         errorText = ""
         heardText = ""
         lastPrompt = System.currentTimeMillis()
+        serverRetries = 0
         promptWho("Who do you want to call?")
     }
 
@@ -258,7 +259,10 @@ class VoiceHomeActivity : Activity() {
 
     // ------------------------------------------------------------ listening
 
+    private var serverRetries = 0
+
     private fun errorWords(e: Int) = when (e) {
+        11 -> "The voice service kept disconnecting. Restart the phone, or update the Google app."
         SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> "No internet for voice. Check Wi-Fi or data."
         SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "Didn't hear anything."
         SpeechRecognizer.ERROR_AUDIO -> "Microphone problem."
@@ -306,6 +310,14 @@ class VoiceHomeActivity : Activity() {
             override fun onError(error: Int) {
                 if (delivered || !active) return
                 delivered = true
+                // 11 = the phone's speech service disconnected. Wait a moment and try again.
+                if (error == 11 && serverRetries < 3) {
+                    serverRetries++
+                    errorText = "Voice reconnecting…"
+                    render()
+                    handler.postDelayed({ if (active) listen(onResult, onFail) }, 1000)
+                    return
+                }
                 listening = false
                 errorText = errorWords(error)
                 onFail()

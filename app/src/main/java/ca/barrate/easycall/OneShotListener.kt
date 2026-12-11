@@ -15,7 +15,15 @@ class OneShotListener(private val ctx: Context) {
 
     fun available() = SpeechRecognizer.isRecognitionAvailable(ctx)
 
+    private val main = android.os.Handler(android.os.Looper.getMainLooper())
+    private var serverRetries = 0
+
     fun start(done: (List<String>?, Int?) -> Unit) {
+        serverRetries = 0
+        begin(done)
+    }
+
+    private fun begin(done: (List<String>?, Int?) -> Unit) {
         stop()
         val rec = SpeechRecognizer.createSpeechRecognizer(ctx)
         r = rec
@@ -26,7 +34,18 @@ class OneShotListener(private val ctx: Context) {
                 val l = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                 if (l.isNullOrEmpty()) done(null, SpeechRecognizer.ERROR_NO_MATCH) else done(l, null)
             }
-            override fun onError(error: Int) { if (delivered) return; delivered = true; done(null, error) }
+            override fun onError(error: Int) {
+                if (delivered) return
+                delivered = true
+                // 11 = the phone's speech service disconnected. Wait a moment and try again.
+                if (error == 11 && serverRetries < 3) {
+                    serverRetries++
+                    stop()
+                    main.postDelayed({ begin(done) }, 900)
+                    return
+                }
+                done(null, error)
+            }
             override fun onRmsChanged(rmsdB: Float) { onLevel?.invoke(rmsdB) }
             override fun onPartialResults(partialResults: Bundle?) {
                 partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.let { onPartial?.invoke(it) }
@@ -54,6 +73,8 @@ class OneShotListener(private val ctx: Context) {
 
     fun stop() { try { r?.destroy() } catch (_: Exception) { }; r = null }
 
+    fun cancelRetries() { main.removeCallbacksAndMessages(null) }
+
     companion object {
         fun errorWords(e: Int?) = when (e) {
             SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> "No internet for voice."
@@ -61,6 +82,7 @@ class OneShotListener(private val ctx: Context) {
             SpeechRecognizer.ERROR_AUDIO -> "Microphone problem."
             SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Microphone is not allowed."
             SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> "Voice is busy. Try again."
+            11 -> "The voice service kept disconnecting. Restart the phone, or update the Google app."
             null -> ""
             else -> "Voice error $e."
         }
