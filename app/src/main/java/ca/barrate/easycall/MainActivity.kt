@@ -219,6 +219,14 @@ class MainActivity : Activity() {
             .contains(packageName)
 
     private fun buildMessenger() {
+        getSharedPreferences("report", MODE_PRIVATE).getString("helper", null)?.let { r ->
+            content.addView(bigButton("Show what the Messenger helper saw", Colors.grey, 18f, 64).apply {
+                setOnClickListener {
+                    android.app.AlertDialog.Builder(this@MainActivity).setTitle("Messenger helper report")
+                        .setMessage(r).setPositiveButton("OK", null).show()
+                }
+            })
+        }
         content.addView(label("Messenger calls", 20f, Colors.grey).apply { setPadding(0, dp(24), 0, dp(4)) })
         if (!listenerEnabled()) {
             content.addView(bigButton("Turn on Messenger call help", Colors.blue, 22f, 80).apply {

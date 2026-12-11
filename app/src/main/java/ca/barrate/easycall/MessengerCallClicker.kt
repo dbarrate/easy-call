@@ -18,9 +18,13 @@ class MessengerCallClicker : AccessibilityService() {
     private val seen = linkedSetOf<String>()
 
     private fun collect(node: AccessibilityNodeInfo, depth: Int = 0) {
-        if (seen.size >= 14 || depth > 25) return
+        if (seen.size >= 60 || depth > 30) return
         val d = node.contentDescription?.toString()?.trim()
-        if (!d.isNullOrEmpty() && d.length <= 30 && node.isClickable) seen.add(d)
+        val t = node.text?.toString()?.trim()
+        val cls = node.className?.toString()?.substringAfterLast('.') ?: ""
+        if (!d.isNullOrEmpty() && d.length <= 40) seen.add("[" + (if (node.isClickable) "tap " else "") + cls + "] desc=" + d)
+        else if (!t.isNullOrEmpty() && t.length <= 40) seen.add("[" + (if (node.isClickable) "tap " else "") + cls + "] text=" + t)
+        else if (node.isClickable && cls.isNotEmpty()) seen.add("[tap $cls] (no label)")
         for (i in 0 until node.childCount) node.getChild(i)?.let { collect(it, depth + 1) }
     }
 
@@ -35,9 +39,11 @@ class MessengerCallClicker : AccessibilityService() {
             ui.postDelayed({
                 if (MessengerLauncher.pending === p) {
                     MessengerLauncher.pending = null
+                    val report = "Messenger package: ${event.packageName}\n" + seen.joinToString("\n").ifEmpty { "(nothing seen)" }
+                    getSharedPreferences("report", MODE_PRIVATE).edit().putString("helper", report).apply()
                     android.widget.Toast.makeText(
                         applicationContext,
-                        "Couldn't find Messenger's call button. Buttons seen: " + seen.joinToString(", ").ifEmpty { "none" },
+                        "Couldn't find Messenger's call button. Open Setup to see what I saw.",
                         android.widget.Toast.LENGTH_LONG
                     ).show()
                 }
