@@ -5,8 +5,14 @@ import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.media.AudioManager
+import android.media.ToneGenerator
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.view.View
+import android.widget.TextView
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
@@ -22,6 +28,13 @@ import android.widget.Toast
 class VoiceHomeActivity : Activity() {
 
     private lateinit var content: LinearLayout
+    private lateinit var scroll: ScrollView
+    private val handler = Handler(Looper.getMainLooper())
+    private var listening = false
+    private var errorText = ""
+    private var heardView: TextView? = null
+    private var levelBar: View? = null
+    private var heardText = ""
     private var talker: Talker? = null
     private var recognizer: SpeechRecognizer? = null
     private var active = false
@@ -33,7 +46,7 @@ class VoiceHomeActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val scroll = ScrollView(this).apply { setBackgroundColor(Color.WHITE) }
+        scroll = ScrollView(this).apply { setBackgroundColor(Color.WHITE) }
         content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(24), dp(16), dp(32))
@@ -75,9 +88,22 @@ class VoiceHomeActivity : Activity() {
     private fun hasMic() = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
 
     private fun stopAll() {
+        handler.removeCallbacksAndMessages(null)
+        listening = false
         talker?.stop()
         recognizer?.destroy()
         recognizer = null
+    }
+
+    /** Speaks a line, then runs block. Runs it anyway after 7 seconds in case speech never finishes. */
+    private fun sayThen(text: String, block: () -> Unit) {
+        var done = false
+        val fallback = Runnable { if (!done) { done = true; block() } }
+        handler.postDelayed(fallback, 7000)
+        talker?.say(text) {
+            handler.removeCallbacks(fallback)
+            if (!done) { done = true; block() }
+        }
     }
 
     // ------------------------------------------------------------ the conversation
@@ -87,6 +113,8 @@ class VoiceHomeActivity : Activity() {
         person = null
         choices = emptyList()
         tries = 0
+        errorText = ""
+        heardText = ""
         lastPrompt = System.currentTimeMillis()
         promptWho("Who do you want to call?")
     }
@@ -94,7 +122,7 @@ class VoiceHomeActivity : Activity() {
     private fun promptWho(line: String) {
         status = line
         render()
-        talker?.say(line) { listen(::handleWho, ::whoFailed) }
+        sayThen(line) { listen(::handleWho, ::whoFailed) }
     }
 
     private fun whoFailed() {
@@ -139,7 +167,7 @@ class VoiceHomeActivity : Activity() {
         tries = 0
         status = "Phone, Messenger, or Video Messenger?"
         render()
-        talker?.say(status) { listen(::handleMethod, ::methodFailed) }
+        sayThen(status) { listen(::handleMethod, ::methodFailed) }
     }
 
     private fun methodFailed() {
@@ -152,7 +180,7 @@ class VoiceHomeActivity : Activity() {
         } else {
             status = "Sorry. Phone, Messenger, or Video Messenger?"
             render()
-            talker?.say(status) { listen(::handleMethod, ::methodFailed) }
+            sayThen(status) { listen(::handleMethod, ::methodFailed) }
         }
     }
 
@@ -172,7 +200,7 @@ class VoiceHomeActivity : Activity() {
         }
         status = how
         render()
-        talker?.say(how) { start(p, m) }
+        sayThen(how) { start(p, m) }
     }
 
     private fun start(p: Pair<String, String>, m: NameMatch.Method) {
@@ -202,51 +230,122 @@ class VoiceHomeActivity : Activity() {
 
     // ------------------------------------------------------------ listening
 
+    private fun errorWords(e: Int) = when (e) {
+        SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> "No internet for voice. Check Wi-Fi or data."
+        SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "Didn't hear anything."
+        SpeechRecognizer.ERROR_AUDIO -> "Microphone problem."
+        SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Microphone is not allowed."
+        SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> "Voice is busy. Try again."
+        SpeechRecognizer.ERROR_SERVER -> "Voice service problem."
+        else -> "Voice error $e."
+    }
+
+    private fun beep() {
+        try {
+            val t = ToneGenerator(AudioManager.STREAM_MUSIC, 80)
+            t.startTone(ToneGenerator.TONE_PROP_BEEP, 150)
+            handler.postDelayed({ t.release() }, 500)
+        } catch (_: Exception) { }
+    }
+
     private fun listen(onResult: (List<String>) -> Unit, onFail: () -> Unit) {
         if (!active) return
-        if (!SpeechRecognizer.isRecognitionAvailable(this)) { status = "Voice isn't available. Tap a name."; render(); return }
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            errorText = "This phone has no voice recognition (Google app missing or turned off). Tap a name."
+            status = "Voice isn't available"
+            render()
+            return
+        }
         recognizer?.destroy()
         val r = SpeechRecognizer.createSpeechRecognizer(this)
         recognizer = r
         var delivered = false
+        errorText = ""
+        heardText = ""
+        listening = true
+        status = "🎤 LISTENING… speak now"
+        render()
+        beep()
         r.setRecognitionListener(object : RecognitionListener {
             override fun onResults(results: Bundle?) {
                 if (delivered || !active) return
                 delivered = true
+                listening = false
                 val l = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION) ?: arrayListOf()
-                if (l.isEmpty()) onFail() else onResult(l)
+                heardText = l.firstOrNull() ?: ""
+                if (l.isEmpty()) { errorText = "Didn't hear anything."; onFail() } else onResult(l)
             }
             override fun onError(error: Int) {
                 if (delivered || !active) return
                 delivered = true
+                listening = false
+                errorText = errorWords(error)
                 onFail()
             }
-            override fun onReadyForSpeech(params: Bundle?) { status = "Listening…"; render() }
+            override fun onRmsChanged(rmsdB: Float) {
+                val bar = levelBar ?: return
+                val frac = ((rmsdB + 2f) / 12f).coerceIn(0f, 1f)
+                val maxW = content.width - content.paddingLeft - content.paddingRight
+                bar.layoutParams = bar.layoutParams.apply { width = (maxW * frac).toInt().coerceAtLeast(dp(8)) }
+            }
+            override fun onPartialResults(partialResults: Bundle?) {
+                val l = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                if (!l.isNullOrEmpty()) { heardText = l[0]; heardView?.text = "I hear: " + l[0] }
+            }
+            override fun onReadyForSpeech(params: Bundle?) {}
             override fun onBeginningOfSpeech() {}
-            override fun onRmsChanged(rmsdB: Float) {}
             override fun onBufferReceived(buffer: ByteArray?) {}
             override fun onEndOfSpeech() {}
-            override fun onPartialResults(partialResults: Bundle?) {}
             override fun onEvent(eventType: Int, params: Bundle?) {}
         })
-        r.startListening(
-            Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
-                .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
-        )
+        // Short pause so the beep isn't picked up as speech.
+        handler.postDelayed({
+            if (active && recognizer === r) {
+                try {
+                    r.startListening(
+                        Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                            .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+                            .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
+                    )
+                } catch (e: Exception) {
+                    listening = false
+                    errorText = "Couldn't start voice: ${e.javaClass.simpleName}"
+                    render()
+                }
+            }
+        }, 350)
     }
 
     // ------------------------------------------------------------ screen
 
     private fun render() {
         content.removeAllViews()
+        heardView = null
+        levelBar = null
+        scroll.setBackgroundColor(if (listening) Color.parseColor("#FFEBEE") else Color.WHITE)
         content.addView(label("Ali's App", 30f, Color.BLACK, bold = true))
         if (status.isNotEmpty()) {
-            content.addView(label(status, 28f, Colors.blue, bold = true).apply { setPadding(0, dp(16), 0, dp(8)) })
+            content.addView(label(status, 28f, if (listening) Colors.red else Colors.blue, bold = true).apply {
+                setPadding(0, dp(16), 0, dp(8))
+            })
         }
-        content.addView(bigButton("🎤  Tap, then say who to call", Colors.green, 26f, 130).apply {
-            setOnClickListener { askWho() }
-        })
+        if (listening) {
+            levelBar = View(this).apply {
+                setBackgroundColor(Colors.red)
+                layoutParams = LinearLayout.LayoutParams(dp(8), dp(18)).apply { setMargins(0, dp(4), 0, dp(8)) }
+            }
+            content.addView(levelBar)
+            heardView = label(if (heardText.isEmpty()) "I hear: …" else "I hear: $heardText", 22f, Color.DKGRAY)
+            content.addView(heardView)
+        } else {
+            if (heardText.isNotEmpty()) content.addView(label("I heard: $heardText", 20f, Colors.grey))
+            if (errorText.isNotEmpty()) content.addView(label(errorText, 20f, Color.parseColor("#E65100"), bold = true))
+        }
+        content.addView(bigButton(
+            if (listening) "🎤  LISTENING… (tap to restart)" else "🎤  Tap, then say who to call",
+            if (listening) Colors.red else Colors.green, 26f, 130
+        ).apply { setOnClickListener { askWho() } })
 
         val p = person
         val people = Prefs.favorites(this)
