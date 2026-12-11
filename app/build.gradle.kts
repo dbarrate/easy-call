@@ -15,9 +15,23 @@ android {
         versionName = "1.0"
     }
 
+    // One fixed signing key, so every build (here or on GitHub) can update the one before it.
+    signingConfigs {
+        create("shared") {
+            storeFile = file("easycall.keystore")
+            storePassword = "easycall123"
+            keyAlias = "easycall"
+            keyPassword = "easycall123"
+        }
+    }
+
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("shared")
+        }
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("shared")
         }
     }
     compileOptions {
