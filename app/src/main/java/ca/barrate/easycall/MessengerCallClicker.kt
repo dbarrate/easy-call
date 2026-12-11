@@ -47,6 +47,7 @@ class MessengerCallClicker : AccessibilityService() {
                         "Couldn't find Messenger's call button. Open Setup to see what I saw.",
                         android.widget.Toast.LENGTH_LONG
                     ).show()
+                    MessengerLauncher.fallbackCall(applicationContext, p.fallback)
                 }
             }, if (p.name != null) 28000L else 12000L)
         }

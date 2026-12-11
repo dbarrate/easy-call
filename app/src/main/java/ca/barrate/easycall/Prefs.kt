@@ -104,4 +104,17 @@ object Prefs {
     /** Voice home screen starts listening by itself when opened. */
     fun voiceAuto(c: Context) = sp(c).getBoolean("voiceAuto", true)
     fun setVoiceAuto(c: Context, v: Boolean) = sp(c).edit().putBoolean("voiceAuto", v).apply()
+
+    // ---- signal alarm, help contact
+    fun signalAlarm(c: Context) = sp(c).getBoolean("signalAlarm", true)
+    fun setSignalAlarm(c: Context, v: Boolean) = sp(c).edit().putBoolean("signalAlarm", v).apply()
+
+    /** Help contact as name|number, or null. */
+    fun help(c: Context): Pair<String, String>? {
+        val s = sp(c).getString("help", "") ?: ""
+        val i = s.indexOf('|')
+        return if (i > 0 && i < s.length - 1) s.substring(0, i) to s.substring(i + 1) else null
+    }
+    fun setHelp(c: Context, h: Pair<String, String>?) =
+        sp(c).edit().putString("help", if (h == null) "" else h.first + "|" + h.second).apply()
 }

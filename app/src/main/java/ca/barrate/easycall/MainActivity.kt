@@ -47,6 +47,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        SignalWatcher.start(this)
         val scroll = ScrollView(this).apply { setBackgroundColor(Colors.bg) }
         content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -207,6 +208,25 @@ class MainActivity : Activity() {
                 val cur = Prefs.autoDelay(this@MainActivity)
                 Prefs.setAutoDelay(this@MainActivity, opts[(opts.indexOf(cur) + 1) % opts.size])
                 build()
+            }
+        })
+        content.addView(Switch(this).apply {
+            text = "Loud alarm + spoken warning when\nthe phone has no signal"
+            textSize = 18f
+            isChecked = Prefs.signalAlarm(this@MainActivity)
+            setOnCheckedChangeListener { _, v -> Prefs.setSignalAlarm(this@MainActivity, v) }
+            setPadding(0, dp(12), 0, dp(12))
+        })
+        val helpNow = Prefs.help(this)
+        content.addView(bigButton("🆘 Help contact: " + (helpNow?.first ?: "not set"), Colors.grey, 20f, 64).apply {
+            setOnClickListener {
+                val favs = Prefs.favorites(this@MainActivity)
+                val names = (favs.map { it.first } + "None (hide the help button)").toTypedArray()
+                android.app.AlertDialog.Builder(this@MainActivity).setTitle("Who should the help button call?")
+                    .setItems(names) { _, i ->
+                        Prefs.setHelp(this@MainActivity, if (i < favs.size) favs[i] else null)
+                        build()
+                    }.setNegativeButton("Cancel", null).show()
             }
         })
         content.addView(bigButton("Phone network settings", Colors.grey, 20f, 64).apply {

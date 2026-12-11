@@ -54,12 +54,35 @@ class VoiceHomeActivity : Activity() {
         scroll.addView(content)
         setContentView(scroll)
         talker = Talker(this)
+        SignalWatcher.start(this)
+    }
+
+    private val ticker = Handler(Looper.getMainLooper())
+    private var lastSig: Boolean? = null
+    private val tick = object : Runnable {
+        override fun run() {
+            val now = SignalWatcher.signalOk(this@VoiceHomeActivity)
+            if (now != lastSig && !listening && person == null) render()
+            ticker.postDelayed(this, 5000)
+        }
     }
 
     override fun onStart() {
         super.onStart()
         active = true
         render()
+        ticker.removeCallbacks(tick)
+        ticker.postDelayed(tick, 5000)
+        val fresh = Missed.unspoken(this)
+        if (fresh.isNotEmpty()) {
+            Missed.markSpoken(this)
+            lastPrompt = System.currentTimeMillis()
+            val who = fresh.map { it.name }.distinct().joinToString(" and ")
+            sayThen("You missed a call from $who.") {
+                if (active && hasMic() && Prefs.voiceAuto(this) && Prefs.favorites(this).isNotEmpty()) askWho()
+            }
+            return
+        }
         if (!hasMic()) {
             if (Prefs.voiceAuto(this)) requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 9)
             return
@@ -70,6 +93,7 @@ class VoiceHomeActivity : Activity() {
     }
 
     override fun onStop() {
+        ticker.removeCallbacks(tick)
         active = false
         stopAll()
         super.onStop()
@@ -212,8 +236,8 @@ class VoiceHomeActivity : Activity() {
                 if (!on.contains(packageName)) {
                     Toast.makeText(this, "Opening the chat. To start the call by itself, turn on Ali's App in Accessibility (Setup).", Toast.LENGTH_LONG).show()
                 }
-                if (!MessengerLauncher.start(this, id, m == NameMatch.Method.VIDEO)) {
-                    Toast.makeText(this, "Couldn't open Messenger", Toast.LENGTH_LONG).show()
+                if (!MessengerLauncher.start(this, id, m == NameMatch.Method.VIDEO, p.second)) {
+                    MessengerLauncher.fallbackCall(this, p.second)
                 }
             }
         }
@@ -330,6 +354,29 @@ class VoiceHomeActivity : Activity() {
         scroll.setBackgroundColor(if (listening) Colors.bgListening else Colors.bg)
         content.addView(label("Ali's App", 32f, Colors.pink, bold = true))
         content.addView(versionLabel())
+        lastSig = SignalWatcher.signalOk(this)
+        if (lastSig == false) {
+            content.addView(label("⚠️ NO PHONE SIGNAL\nCalls can't come in right now", 26f, Colors.red, bold = true).apply {
+                setPadding(0, dp(8), 0, dp(12))
+            })
+        }
+        val missed = Missed.list(this)
+        if (missed.isNotEmpty() && person == null) {
+            val fmt = java.text.SimpleDateFormat("h:mm a", java.util.Locale.getDefault())
+            missed.take(3).forEach { m ->
+                content.addView(label("📵 Missed call: ${m.name} (${fmt.format(java.util.Date(m.time))})", 24f, Colors.red, bold = true).apply {
+                    setPadding(0, dp(8), 0, dp(4))
+                })
+                if (m.number.isNotBlank()) {
+                    content.addView(bigButton("Call back ${m.name}", Colors.green, 26f, 100).apply {
+                        setOnClickListener { Missed.remove(this@VoiceHomeActivity, m.number); stopAll(); placePhoneCall(m.number); render() }
+                    })
+                }
+            }
+            content.addView(bigButton("Dismiss missed calls", Colors.grey, 18f, 56).apply {
+                setOnClickListener { Missed.clear(this@VoiceHomeActivity); render() }
+            })
+        }
         if (status.isNotEmpty()) {
             content.addView(label(status, 28f, if (listening) Colors.red else Colors.blue, bold = true).apply {
                 setPadding(0, dp(16), 0, dp(8))
@@ -351,6 +398,13 @@ class VoiceHomeActivity : Activity() {
             if (listening) "🎤  LISTENING… (tap to restart)" else "🎤  Tap, then say who to call",
             if (listening) Colors.red else Colors.green, 26f, 130
         ).apply { setOnClickListener { askWho() } })
+
+        val help = Prefs.help(this)
+        if (help != null && person == null) {
+            content.addView(bigButton("🆘  Call ${help.first} for help", Colors.red, 26f, 110).apply {
+                setOnClickListener { stopAll(); placePhoneCall(help.second) }
+            })
+        }
 
         val p = person
         val people = Prefs.favorites(this)

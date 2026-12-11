@@ -77,9 +77,16 @@ class CallService : InCallService() {
                 }, 1000)
             }
             if (state != Call.STATE_RINGING) { stopRinging(); cancelIncomingNotification() }
+            if (state == Call.STATE_DISCONNECTED && call in ringedCalls &&
+                call.details?.disconnectCause?.code == android.telecom.DisconnectCause.MISSED) {
+                val num = call.details?.handle?.schemeSpecificPart ?: ""
+                Missed.add(this@CallService, Prefs.nameFor(this@CallService, num) ?: call.details?.contactDisplayName ?: num.ifBlank { "an unknown number" }, num)
+            }
             CallHolder.changed()
         }
     }
+
+    private val ringedCalls = mutableSetOf<Call>()
 
     override fun onCallAdded(call: Call) {
         CallHolder.call = call
@@ -87,6 +94,7 @@ class CallService : InCallService() {
         call.registerCallback(callback)
         val number = call.details.handle?.schemeSpecificPart
         if (call.state == Call.STATE_RINGING) {
+            ringedCalls.add(call)
             startRinging()
             showIncoming()
             val buzzer = Prefs.isBuzzer(this, number)
@@ -108,6 +116,7 @@ class CallService : InCallService() {
         call.unregisterCallback(callback)
         buzzerCalls.remove(call)
         autoCalls.remove(call)
+        ringedCalls.remove(call)
         stopRinging()
         if (CallHolder.call == call) CallHolder.call = null
         cancelIncomingNotification()
