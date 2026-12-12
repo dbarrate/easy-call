@@ -97,6 +97,6 @@ class SocialActivity : Activity() {
         card("👥", "Facebook", Color.parseColor("#3A7BD5"), listOf("com.facebook.katana", "com.facebook.lite"))
         card("📷", "Instagram", Color.parseColor("#D4537E"), listOf("com.instagram.android"))
         card("✉️", "Email", Color.parseColor("#E08A1E"), listOf("com.google.android.gm", "com.google.android.gm.lite"))
-        content.addView(bigButton("←  Back", Colors.grey, 22f, 72).apply { setOnClickListener { finish() } })
+        content.addView(softButton("←  Back", 22f, 72).apply { setOnClickListener { finish() } })
     }
 }

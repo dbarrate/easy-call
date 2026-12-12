@@ -417,7 +417,7 @@ class VoiceHomeActivity : Activity() {
                     })
                 }
             }
-            content.addView(bigButton("Dismiss missed calls", Colors.grey, 18f, 56).apply {
+            content.addView(softButton("Dismiss missed calls", 18f, 56).apply {
                 setOnClickListener { Missed.clear(this@VoiceHomeActivity); render() }
             })
         }
@@ -453,14 +453,14 @@ class VoiceHomeActivity : Activity() {
                 setOnClickListener { go(p, NameMatch.Method.PHONE) }
             })
             if (Prefs.messengerId(this, p.second).isNotBlank()) {
-                content.addView(bigButton("💬  Messenger", Colors.blue, 28f, 100).apply {
+                content.addView(softButton("💬  Messenger", 28f, 100).apply {
                     setOnClickListener { go(p, NameMatch.Method.MESSENGER) }
                 })
-                content.addView(bigButton("🎥  Video Messenger", Colors.blue, 28f, 100).apply {
+                content.addView(softButton("🎥  Video Messenger", 28f, 100).apply {
                     setOnClickListener { go(p, NameMatch.Method.VIDEO) }
                 })
             }
-            content.addView(bigButton("Cancel", Colors.grey, 22f, 64).apply {
+            content.addView(softButton("Cancel", 22f, 64).apply {
                 setOnClickListener { stopAll(); person = null; status = ""; render(); heyAli?.start() }
             })
         } else {
@@ -477,7 +477,7 @@ class VoiceHomeActivity : Activity() {
             }
         }
 
-        content.addView(bigButton("📋  Recent calls", Colors.grey, 20f, 64).apply {
+        content.addView(softButton("📋  Recent calls", 20f, 64).apply {
             setOnClickListener {
                 if (checkSelfPermission(Manifest.permission.READ_CALL_LOG) == PackageManager.PERMISSION_GRANTED) {
                     startActivity(Intent(this@VoiceHomeActivity, HistoryActivity::class.java))
@@ -486,7 +486,7 @@ class VoiceHomeActivity : Activity() {
                 }
             }
         })
-        content.addView(bigButton("⚙  Setup", Colors.grey, 20f, 64).apply {
+        content.addView(softButton("⚙  Setup", 20f, 64).apply {
             setOnClickListener { stopAll(); startActivity(Intent(this@VoiceHomeActivity, MainActivity::class.java)) }
         })
     }

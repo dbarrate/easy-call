@@ -95,11 +95,11 @@ class MainActivity : Activity() {
         content.addView(label("Ali's App", 34f, Colors.pink, bold = true))
         content.addView(versionLabel())
         update?.let { u ->
-            content.addView(bigButton("⬆ New version available. Tap to update", Colors.blue, 22f, 80).apply {
+            content.addView(softButton("⬆ New version available. Tap to update", 22f, 80).apply {
                 setOnClickListener { confirmUpdate(u) }
             })
         }
-        content.addView(bigButton("⬆ Check for updates", Colors.blue, 22f, 80).apply {
+        content.addView(softButton("⬆ Check for updates", 22f, 80).apply {
             setOnClickListener {
                 Toast.makeText(this@MainActivity, "Checking…", Toast.LENGTH_SHORT).show()
                 Updater.check(this@MainActivity) { info, err ->
@@ -118,12 +118,12 @@ class MainActivity : Activity() {
         // --- setup steps (only shown until done)
         if (!isDefaultDialer()) {
             content.addView(label("One-time setup", 20f, Colors.grey))
-            content.addView(bigButton("Step 1: Make Ali's App my phone app", Colors.blue, 22f, 90).apply {
+            content.addView(softButton("Step 1: Make Ali's App my phone app", 22f, 90).apply {
                 setOnClickListener { requestDialerRole() }
             })
         }
         if (missingPermissions().isNotEmpty()) {
-            content.addView(bigButton("Step 2: Allow phone, microphone & notifications", Colors.blue, 22f, 90).apply {
+            content.addView(softButton("Step 2: Allow phone, microphone & notifications", 22f, 90).apply {
                 setOnClickListener { requestPermissions(missingPermissions().toTypedArray(), 7) }
             })
         }
@@ -142,7 +142,7 @@ class MainActivity : Activity() {
                 setOnLongClickListener { favoriteMenu(name, number); true }
             })
         }
-        content.addView(bigButton("+ Add a person", Colors.grey, 22f, 72).apply {
+        content.addView(softButton("+ Add a person", 22f, 72).apply {
             setOnClickListener { addFavoriteDialog() }
         })
 
@@ -154,7 +154,7 @@ class MainActivity : Activity() {
 
         // --- call history (its own screen, so the home screen stays short)
         if (checkSelfPermission(Manifest.permission.READ_CALL_LOG) == PackageManager.PERMISSION_GRANTED) {
-            content.addView(bigButton("📋  Recent calls", Colors.blue, 24f, 80).apply {
+            content.addView(softButton("📋  Recent calls", 24f, 80).apply {
                 setOnClickListener { startActivity(Intent(this@MainActivity, HistoryActivity::class.java)) }
             })
         }
@@ -189,20 +189,20 @@ class MainActivity : Activity() {
             setPadding(0, dp(12), 0, dp(12))
         })
         Prefs.buzzNumbers(this).forEach { n ->
-            content.addView(bigButton("🚪  $n   (hold to remove)", Colors.grey, 20f, 64).apply {
+            content.addView(softButton("🚪  $n   (hold to remove)", 20f, 64).apply {
                 setOnLongClickListener {
                     Prefs.saveBuzzNumbers(this@MainActivity, Prefs.buzzNumbers(this@MainActivity) - n); build(); true
                 }
             })
         }
-        content.addView(bigButton("+ Add buzzer number", Colors.grey, 20f, 64).apply {
+        content.addView(softButton("+ Add buzzer number", 20f, 64).apply {
             setOnClickListener { addBuzzerDialog() }
         })
-        content.addView(bigButton("Change key to press (now ${Prefs.buzzDigit(this)})", Colors.grey, 20f, 64).apply {
+        content.addView(softButton("Change key to press (now ${Prefs.buzzDigit(this)})", 20f, 64).apply {
             setOnClickListener { digitDialog() }
         })
 
-        content.addView(bigButton("Ring ${Prefs.autoDelay(this)} sec before auto-answer (tap to change)", Colors.grey, 20f, 64).apply {
+        content.addView(softButton("Ring ${Prefs.autoDelay(this)} sec before auto-answer (tap to change)", 20f, 64).apply {
             setOnClickListener {
                 val opts = listOf(3, 5, 8, 10, 15)
                 val cur = Prefs.autoDelay(this@MainActivity)
@@ -243,7 +243,7 @@ class MainActivity : Activity() {
         })
         val rate = Prefs.speechRate(this)
         val rateName = when { rate < 0.7f -> "very slow"; rate < 0.9f -> "slow"; else -> "normal" }
-        content.addView(bigButton("🗣 Voice speed: $rateName (tap to change)", Colors.grey, 18f, 64).apply {
+        content.addView(softButton("🗣 Voice speed: $rateName (tap to change)", 18f, 64).apply {
             setOnClickListener {
                 val next = when { rate < 0.7f -> 0.8f; rate < 0.9f -> 1.0f; else -> 0.65f }
                 Prefs.setSpeechRate(this@MainActivity, next)
@@ -264,7 +264,7 @@ class MainActivity : Activity() {
                     }.setNegativeButton("Cancel", null).show()
             }
         })
-        content.addView(bigButton("📈 Activity log (copy it to Claude)", Colors.grey, 20f, 64).apply {
+        content.addView(softButton("📈 Activity log (copy it to Claude)", 20f, 64).apply {
             setOnClickListener {
                 val tv = android.widget.TextView(this@MainActivity).apply {
                     text = SignalLog.read(this@MainActivity).ifEmpty { "Nothing logged yet." }
@@ -286,7 +286,7 @@ class MainActivity : Activity() {
                     .show()
             }
         })
-        content.addView(bigButton("Phone network settings", Colors.grey, 20f, 64).apply {
+        content.addView(softButton("Phone network settings", 20f, 64).apply {
             setOnClickListener { startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS)) }
         })
     }
@@ -297,7 +297,7 @@ class MainActivity : Activity() {
 
     private fun buildMessenger() {
         getSharedPreferences("report", MODE_PRIVATE).getString("helper", null)?.let { r ->
-            content.addView(bigButton("Show what the Messenger helper saw", Colors.grey, 18f, 64).apply {
+            content.addView(softButton("Show what the Messenger helper saw", 18f, 64).apply {
                 setOnClickListener {
                     android.app.AlertDialog.Builder(this@MainActivity).setTitle("Messenger helper report")
                         .setMessage(r).setPositiveButton("OK", null).show()
@@ -306,7 +306,7 @@ class MainActivity : Activity() {
         }
         content.addView(label("Messenger calls", 20f, Colors.grey).apply { setPadding(0, dp(24), 0, dp(4)) })
         if (!listenerEnabled()) {
-            content.addView(bigButton("Turn on Messenger call help", Colors.blue, 22f, 80).apply {
+            content.addView(softButton("Turn on Messenger call help", 22f, 80).apply {
                 setOnClickListener { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
             })
             content.addView(label("Find Ali's App in the list and switch it on.", 18f, Colors.grey))
@@ -315,13 +315,13 @@ class MainActivity : Activity() {
         }
         content.addView(label("Answer these Messenger people by themselves:", 18f, Colors.grey).apply { setPadding(0, dp(8), 0, 0) })
         Prefs.autoNames(this).forEach { n ->
-            content.addView(bigButton("🔊  $n   (hold to remove)", Colors.grey, 20f, 64).apply {
+            content.addView(softButton("🔊  $n   (hold to remove)", 20f, 64).apply {
                 setOnLongClickListener {
                     Prefs.saveAutoNames(this@MainActivity, Prefs.autoNames(this@MainActivity) - n); build(); true
                 }
             })
         }
-        content.addView(bigButton("+ Add a Messenger name", Colors.grey, 20f, 64).apply {
+        content.addView(softButton("+ Add a Messenger name", 20f, 64).apply {
             setOnClickListener {
                 val name = EditText(this@MainActivity).apply { hint = "Name exactly as Messenger shows it"; textSize = 22f }
                 val box = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(10), dp(20), 0) }
@@ -411,7 +411,7 @@ class MainActivity : Activity() {
         val num = EditText(this).apply {
             hint = "Phone number"; textSize = 22f; inputType = InputType.TYPE_CLASS_PHONE
         }
-        val pick = bigButton("Pick from phone contacts", Colors.blue, 18f, 56).apply {
+        val pick = softButton("Pick from phone contacts", 18f, 56).apply {
             setOnClickListener {
                 pendingName = name; pendingNum = num
                 startActivityForResult(
@@ -517,7 +517,7 @@ class MainActivity : Activity() {
             setPadding(0, dp(12), 0, dp(12))
         })
         if (!clickerEnabled()) {
-            content.addView(bigButton("Turn on Messenger call button helper", Colors.blue, 20f, 72).apply {
+            content.addView(softButton("Turn on Messenger call button helper", 20f, 72).apply {
                 setOnClickListener { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
             })
             content.addView(label("Needed so \"Messenger\" voice calls can press Messenger's call button. Find Ali's App under installed apps.", 16f, Colors.grey))

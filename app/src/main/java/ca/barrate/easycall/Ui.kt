@@ -33,6 +33,23 @@ fun Context.bigButton(text: String, color: Int, sizeSp: Float = 28f, heightDp: I
         ).apply { setMargins(0, dp(8), 0, dp(8)) }
     }
 
+/** A quiet button: plum card, thin gold outline, cream text. For everything that isn't the main action. */
+fun Context.softButton(text: String, sizeSp: Float = 22f, heightDp: Int = 72): Button =
+    Button(this).apply {
+        this.text = text
+        textSize = sizeSp
+        setTextColor(Colors.ink)
+        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        isAllCaps = false
+        gravity = Gravity.CENTER
+        stateListAnimator = null
+        val shape = { c: Int -> GradientDrawable().apply { setColor(c); setStroke(dp(1), Colors.gold); cornerRadius = dp(28).toFloat() } }
+        background = RippleDrawable(ColorStateList.valueOf(Color.argb(60, 217, 178, 111)), shape(Colors.card), shape(Color.WHITE))
+        layoutParams = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, dp(heightDp)
+        ).apply { setMargins(0, dp(8), 0, dp(8)) }
+    }
+
 fun Context.label(text: String, sizeSp: Float, color: Int = Colors.ink, bold: Boolean = false): TextView =
     TextView(this).apply {
         this.text = text

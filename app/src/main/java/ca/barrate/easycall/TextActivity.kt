@@ -290,11 +290,11 @@ class TextActivity : Activity() {
         when {
             p != null && step == "method" -> {
                 content.addView(bigButton("💬  Text message", Colors.green, 26f, 96).apply { setOnClickListener { stopAll(); pick(Method.SMS) } })
-                content.addView(bigButton("🟦  Messenger", Colors.blue, 26f, 96).apply { setOnClickListener { stopAll(); pick(Method.MESSENGER) } })
+                content.addView(softButton("🟦  Messenger", 26f, 96).apply { setOnClickListener { stopAll(); pick(Method.MESSENGER) } })
             }
             p != null && step == "confirm" -> {
                 content.addView(bigButton("✅  Send", Colors.green, 30f, 110).apply { setOnClickListener { stopAll(); send() } })
-                content.addView(bigButton("🎤  Say it again", Colors.blue, 22f, 80).apply { setOnClickListener { stopAll(); pick(method ?: Method.SMS) } })
+                content.addView(softButton("🎤  Say it again", 22f, 80).apply { setOnClickListener { stopAll(); pick(method ?: Method.SMS) } })
             }
             p != null -> { }
             else -> {

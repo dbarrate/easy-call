@@ -222,7 +222,7 @@ class HomeActivity : Activity() {
                     })
                 }
             }
-            content.addView(bigButton("Dismiss missed calls", Colors.grey, 18f, 52).apply {
+            content.addView(softButton("Dismiss missed calls", 18f, 52).apply {
                 setOnClickListener { Missed.clear(this@HomeActivity); render() }
             })
         }
@@ -248,7 +248,7 @@ class HomeActivity : Activity() {
                 }
             })
         }
-        content.addView(bigButton("⚙  Setup", Colors.grey, 18f, 56).apply {
+        content.addView(softButton("⚙  Setup", 18f, 56).apply {
             setOnClickListener { startActivity(Intent(this@HomeActivity, MainActivity::class.java)) }
         })
         content.addView(versionLabel())

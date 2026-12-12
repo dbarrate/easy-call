@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#D81B60</color>
+    <color name="ic_launcher_background">#2A1730</color>
     <color name="ali_plum">#2A1730</color>
     <color name="ali_gold">#D9B26F</color>
 </resources>

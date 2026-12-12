@@ -109,7 +109,7 @@ class InCallActivity : Activity() {
         if (ringing) root.addView(android.view.View(this), LinearLayout.LayoutParams(1, 0, 1f))
 
         if (over) {
-            root.addView(bigButton("Call ended", Colors.grey, 40f, 140).apply {
+            root.addView(softButton("Call ended", 40f, 140).apply {
                 layoutParams = LinearLayout.LayoutParams(-1, 0, 1f).apply { setMargins(0, dp(16), 0, dp(8)) }
             })
         } else if (ringing) {
