@@ -20,7 +20,7 @@ fun Context.bigButton(text: String, color: Int, sizeSp: Float = 28f, heightDp: I
         this.text = text
         textSize = sizeSp
         setTextColor(if (Colors.isLight(color)) Colors.bg else Color.WHITE)
-        typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
+        typeface = Typeface.create("serif", Typeface.BOLD)
         isAllCaps = false
         gravity = Gravity.CENTER
         letterSpacing = 0.01f
@@ -39,7 +39,7 @@ fun Context.softButton(text: String, sizeSp: Float = 22f, heightDp: Int = 72): B
         this.text = text
         textSize = sizeSp
         setTextColor(Colors.ink)
-        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        typeface = Typeface.create("serif", Typeface.BOLD)
         isAllCaps = false
         gravity = Gravity.CENTER
         stateListAnimator = null

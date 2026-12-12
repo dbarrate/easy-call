@@ -181,7 +181,7 @@ class HomeActivity : Activity() {
         }
         col.addView(TextView(this).apply {
             text = title; textSize = 28f; setTextColor(Colors.ink)
-            typeface = android.graphics.Typeface.create("serif", android.graphics.Typeface.NORMAL)
+            typeface = android.graphics.Typeface.create("serif", android.graphics.Typeface.BOLD)
         })
         col.addView(TextView(this).apply { text = sub; textSize = 16f; setTextColor(Colors.grey) })
         row.addView(col)

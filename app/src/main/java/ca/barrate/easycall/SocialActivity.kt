@@ -82,7 +82,7 @@ class SocialActivity : Activity() {
         }
         col.addView(TextView(this).apply {
             text = title; textSize = 28f; setTextColor(Colors.ink)
-            typeface = android.graphics.Typeface.create("serif", android.graphics.Typeface.NORMAL)
+            typeface = android.graphics.Typeface.create("serif", android.graphics.Typeface.BOLD)
         })
         if (intent == null) col.addView(TextView(this).apply { text = "Not installed"; textSize = 16f; setTextColor(Colors.grey) })
         row.addView(col)
