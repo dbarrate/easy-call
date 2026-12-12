@@ -268,10 +268,10 @@ class TextActivity : Activity() {
             content.addView(label(status, 26f, if (listening) Colors.red else Colors.blue, bold = true).apply { setPadding(0, dp(14), 0, dp(8)) })
         }
         if (listening) {
-            heardView = label(if (heard.isEmpty()) "I hear: …" else "I hear: $heard", 22f, Color.DKGRAY)
+            heardView = label(if (heard.isEmpty()) "I hear: …" else "I hear: $heard", 22f, Colors.ink)
             content.addView(heardView)
         } else if (error.isNotEmpty()) {
-            content.addView(label(error, 20f, Color.parseColor("#E65100"), bold = true))
+            content.addView(label(error, 20f, Color.parseColor("#FFB366"), bold = true))
         }
         person?.let { p ->
             val how = when (method) { Method.MESSENGER -> " · Messenger"; Method.SMS -> " · text message"; else -> "" }

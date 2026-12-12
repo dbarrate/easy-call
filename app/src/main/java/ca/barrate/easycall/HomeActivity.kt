@@ -163,7 +163,7 @@ class HomeActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(18), dp(16), dp(18), dp(16))
-            background = GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = dp(28).toFloat() }
+            background = GradientDrawable().apply { setColor(Colors.card); setStroke(dp(1), Colors.cardLine); cornerRadius = dp(28).toFloat() }
             elevation = dp(4).toFloat()
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, dp(8), 0, dp(8)) }
             setOnClickListener { go() }
@@ -172,7 +172,7 @@ class HomeActivity : Activity() {
             text = emoji
             textSize = 34f
             gravity = Gravity.CENTER
-            background = GradientDrawable().apply { setColor(color); shape = GradientDrawable.OVAL }
+            background = GradientDrawable().apply { setColor(Colors.gold); shape = GradientDrawable.OVAL }
             layoutParams = LinearLayout.LayoutParams(dp(76), dp(76))
         })
         val col = LinearLayout(this).apply {
@@ -181,7 +181,7 @@ class HomeActivity : Activity() {
         }
         col.addView(TextView(this).apply {
             text = title; textSize = 28f; setTextColor(Colors.ink)
-            typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD)
+            typeface = android.graphics.Typeface.create("serif", android.graphics.Typeface.NORMAL)
         })
         col.addView(TextView(this).apply { text = sub; textSize = 16f; setTextColor(Colors.grey) })
         row.addView(col)

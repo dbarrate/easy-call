@@ -427,11 +427,11 @@ class VoiceHomeActivity : Activity() {
             })
         }
         if (listening) {
-            heardView = label(if (heardText.isEmpty()) "I hear: …" else "I hear: $heardText", 22f, Color.DKGRAY)
+            heardView = label(if (heardText.isEmpty()) "I hear: …" else "I hear: $heardText", 22f, Colors.ink)
             content.addView(heardView)
         } else {
             if (heardText.isNotEmpty()) content.addView(label("I heard: $heardText", 20f, Colors.grey))
-            if (errorText.isNotEmpty()) content.addView(label(errorText, 20f, Color.parseColor("#E65100"), bold = true))
+            if (errorText.isNotEmpty()) content.addView(label(errorText, 20f, Color.parseColor("#FFB366"), bold = true))
         }
         content.addView(bigButton(
             if (listening) "🎤  LISTENING… (tap to restart)" else "🎤  Tap, then say who to call",

@@ -41,7 +41,7 @@ class InCallActivity : Activity() {
         root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setBackgroundColor(Color.parseColor("#2A1730"))
+            setBackgroundColor(Colors.bg)
             setPadding(dp(20), dp(40), dp(20), dp(24))
         }
         setContentView(root)
@@ -101,7 +101,7 @@ class InCallActivity : Activity() {
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(40) }
         })
         if (name != number && number != null) root.addView(label(number, 22f, Color.LTGRAY))
-        root.addView(label(status, 28f, Color.parseColor("#90CAF9")).apply {
+        root.addView(label(status, 28f, Colors.gold).apply {
             setPadding(0, dp(12), 0, 0)
         })
 
@@ -122,10 +122,10 @@ class InCallActivity : Activity() {
         } else {
             stopVoice()
             if (Prefs.voice(this) && !ending) startVoice(endOnly = true)
-            root.addView(label("🔊 Speaker is on", 24f, Color.parseColor("#F8BBD0")).apply {
+            root.addView(label("🔊 Speaker is on", 24f, Color.parseColor("#E9CF9B")).apply {
                 setPadding(0, dp(24), 0, dp(4))
             })
-            if (Prefs.voice(this)) root.addView(label("Or say \"end call\"", 20f, Color.parseColor("#F8BBD0")))
+            if (Prefs.voice(this)) root.addView(label("Or say \"end call\"", 20f, Color.parseColor("#E9CF9B")))
             root.addView(bigButton("END CALL", Colors.red, 56f, 140).apply {
                 layoutParams = LinearLayout.LayoutParams(-1, 0, 1f).apply { setMargins(0, dp(16), 0, dp(8)) }
                 setOnClickListener { endCall() }

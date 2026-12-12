@@ -22,7 +22,7 @@ class ExternalCallActivity : Activity() {
         root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
-            setBackgroundColor(Color.parseColor("#2A1730"))
+            setBackgroundColor(Colors.bg)
             setPadding(dp(20), dp(40), dp(20), dp(24))
         }
         setContentView(root)
@@ -62,7 +62,7 @@ class ExternalCallActivity : Activity() {
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(40) }
         })
         root.addView(label(
-            if (call.video) "Messenger VIDEO call" else "Messenger call", 26f, Color.parseColor("#90CAF9")
+            if (call.video) "Messenger VIDEO call" else "Messenger call", 26f, Colors.gold
         ).apply { setPadding(0, dp(12), 0, 0) })
         root.addView(android.view.View(this), LinearLayout.LayoutParams(1, 0, 1f))
         root.addView(bigButton("ANSWER", Colors.green, 40f, 150).apply { setOnClickListener { answer() } })

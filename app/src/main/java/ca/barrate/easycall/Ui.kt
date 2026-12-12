@@ -19,7 +19,7 @@ fun Context.bigButton(text: String, color: Int, sizeSp: Float = 28f, heightDp: I
     Button(this).apply {
         this.text = text
         textSize = sizeSp
-        setTextColor(Color.WHITE)
+        setTextColor(if (Colors.isLight(color)) Colors.bg else Color.WHITE)
         typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
         isAllCaps = false
         gravity = Gravity.CENTER
@@ -38,19 +38,26 @@ fun Context.label(text: String, sizeSp: Float, color: Int = Colors.ink, bold: Bo
         this.text = text
         textSize = sizeSp
         setTextColor(color)
-        typeface = if (bold) Typeface.create("sans-serif-medium", Typeface.BOLD) else Typeface.create("sans-serif", Typeface.NORMAL)
+        typeface = if (bold) Typeface.create("serif", Typeface.BOLD) else Typeface.create("sans-serif", Typeface.NORMAL)
         gravity = Gravity.CENTER
     }
 
+/** Plum and gold. "pink" is the old name for the main accent, which is now gold. */
 object Colors {
     val green = Color.parseColor("#2E9E5B")
-    val red = Color.parseColor("#D9434F")
-    val blue = Color.parseColor("#3A7BD5")
-    val grey = Color.parseColor("#6B7A8F")
-    val pink = Color.parseColor("#D81B60")
-    val ink = Color.parseColor("#2B2B38")
-    val bg = Color.parseColor("#FFF6F8")
-    val bgListening = Color.parseColor("#FFE3E7")
+    val red = Color.parseColor("#E4545F")
+    val blue = Color.parseColor("#5C86D6")
+    val grey = Color.parseColor("#B9A3BD")
+    val pink = Color.parseColor("#D9B26F")
+    val gold = pink
+    val ink = Color.parseColor("#F6EBD9")
+    val bg = Color.parseColor("#2A1730")
+    val bgListening = Color.parseColor("#4B1D2F")
+    val card = Color.parseColor("#3A2342")
+    val cardLine = Color.parseColor("#5A3F63")
+
+    fun isLight(c: Int): Boolean =
+        (0.299 * Color.red(c) + 0.587 * Color.green(c) + 0.114 * Color.blue(c)) / 255 > 0.6
 }
 
 fun Context.versionLabel(): TextView {

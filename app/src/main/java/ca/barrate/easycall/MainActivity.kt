@@ -343,7 +343,7 @@ class MainActivity : Activity() {
     }
 
     private fun buildKeypad() {
-        content.addView(label(dialed.ifEmpty { "Enter number" }, 36f, if (dialed.isEmpty()) Color.GRAY else Colors.ink, bold = true).apply {
+        content.addView(label(dialed.ifEmpty { "Enter number" }, 36f, if (dialed.isEmpty()) Colors.grey else Colors.ink, bold = true).apply {
             setPadding(0, dp(12), 0, dp(12))
         })
         val keys = listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#")
