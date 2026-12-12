@@ -61,6 +61,13 @@ class TextActivity : Activity() {
         super.onStart()
         active = true
         render()
+        val who = intent.getStringExtra("who")
+        intent.removeExtra("who")
+        if (!who.isNullOrBlank() && hasMic()) {
+            lastPrompt = System.currentTimeMillis()
+            handleWho(listOf(who))
+            return
+        }
         if (!hasMic()) { requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 11); return }
         if (System.currentTimeMillis() - lastPrompt > 20_000 && Prefs.favorites(this).isNotEmpty()) startOver()
     }

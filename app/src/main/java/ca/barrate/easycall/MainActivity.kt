@@ -217,6 +217,13 @@ class MainActivity : Activity() {
             setOnCheckedChangeListener { _, v -> Prefs.setSignalAlarm(this@MainActivity, v) }
             setPadding(0, dp(12), 0, dp(12))
         })
+        content.addView(Switch(this).apply {
+            text = "Listen for “Hey Ali” on the main screen\n(uses the microphone while it is open)"
+            textSize = 18f
+            isChecked = Prefs.wake(this@MainActivity)
+            setOnCheckedChangeListener { _, v -> Prefs.setWake(this@MainActivity, v) }
+            setPadding(0, dp(12), 0, dp(12))
+        })
         val rate = Prefs.speechRate(this)
         val rateName = when { rate < 0.7f -> "very slow"; rate < 0.9f -> "slow"; else -> "normal" }
         content.addView(bigButton("🗣 Voice speed: $rateName (tap to change)", Colors.grey, 18f, 64).apply {

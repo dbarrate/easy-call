@@ -5,7 +5,8 @@ object NameMatch {
     private val stop = setOf(
         "call", "phone", "ring", "dial", "video", "messenger", "facebook", "on", "with", "to", "please",
         "the", "a", "use", "text", "voice", "by", "through", "over", "via", "regular", "cell", "my",
-        "hey", "can", "you", "i", "want", "like", "calling", "audio", "chat"
+        "hey", "can", "you", "i", "want", "like", "calling", "audio", "chat",
+        "open", "social", "media", "message", "messages", "messaging", "send", "go", "yes", "ali"
     )
 
     private fun words(s: String) = s.lowercase().replace(Regex("[^a-z0-9' ]"), " ")

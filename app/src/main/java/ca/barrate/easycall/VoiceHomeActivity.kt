@@ -73,6 +73,13 @@ class VoiceHomeActivity : Activity() {
         render()
         ticker.removeCallbacks(tick)
         ticker.postDelayed(tick, 5000)
+        val who = intent.getStringExtra("who")
+        intent.removeExtra("who")
+        if (!who.isNullOrBlank()) {
+            lastPrompt = System.currentTimeMillis()
+            handleWho(listOf(who))
+            return
+        }
         val fresh = Missed.unspoken(this)
         if (fresh.isNotEmpty()) {
             Missed.markSpoken(this)

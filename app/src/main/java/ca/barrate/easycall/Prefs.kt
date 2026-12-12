@@ -121,4 +121,7 @@ object Prefs {
     /** How fast the app talks: 0.65 very slow, 0.8 slow, 1.0 normal. */
     fun speechRate(c: Context) = sp(c).getFloat("speechRate", 0.8f)
     fun setSpeechRate(c: Context, r: Float) = sp(c).edit().putFloat("speechRate", r).apply()
+
+    fun wake(c: Context) = sp(c).getBoolean("wake", true)
+    fun setWake(c: Context, v: Boolean) = sp(c).edit().putBoolean("wake", v).apply()
 }
