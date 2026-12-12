@@ -91,18 +91,15 @@ class VoiceHomeActivity : Activity() {
             Missed.markSpoken(this)
             lastPrompt = System.currentTimeMillis()
             val who = fresh.map { it.name }.distinct().joinToString(" and ")
-            sayThen("You missed a call from $who.") {
-                if (active && hasMic() && Prefs.voiceAuto(this) && Prefs.favorites(this).isNotEmpty()) askWho()
-            }
+            sayThen("You missed a call from $who.") { if (active) heyAli?.start() }
             return
         }
         if (!hasMic()) {
-            if (Prefs.voiceAuto(this)) requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 9)
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 9)
             return
         }
-        if (Prefs.voiceAuto(this) && System.currentTimeMillis() - lastPrompt > 20_000 && Prefs.favorites(this).isNotEmpty()) {
-            askWho()
-        }
+        // No spoken question when the screen opens: she says "Hey Ali", or taps a name or the microphone.
+        heyAli?.start()
     }
 
     override fun onStop() {
@@ -119,7 +116,7 @@ class VoiceHomeActivity : Activity() {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (hasMic() && active) askWho()
+        if (hasMic() && active) heyAli?.start()
     }
 
     private fun hasMic() = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
