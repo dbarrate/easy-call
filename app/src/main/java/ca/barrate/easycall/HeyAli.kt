@@ -27,7 +27,7 @@ class HeyAli(
         if (on) return
         if (act.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return
         on = true
-        handler.postDelayed({ begin() }, 500)
+        handler.postDelayed({ begin() }, 200)
     }
 
     fun stop() {
@@ -64,7 +64,7 @@ class HeyAli(
             oneShot.onReady = { hint?.invoke("🎤 LISTENING… say what you want", Colors.red) }
             handler.postDelayed({
                 if (on) oneShot.start { results, _ -> said(results?.firstOrNull() ?: "") }
-            }, 150)
+            }, 50)
         }
     }
 

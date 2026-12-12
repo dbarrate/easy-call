@@ -39,6 +39,7 @@ class VoiceHomeActivity : Activity() {
     private var recognizer: SpeechRecognizer? = null
     private var active = false
     private var heyAli: HeyAli? = null
+    private var quietRounds = 0
     private var lastPrompt = 0L
     private var tries = 0
     private var status = ""
@@ -154,13 +155,14 @@ class VoiceHomeActivity : Activity() {
         heardText = ""
         lastPrompt = System.currentTimeMillis()
         serverRetries = 0
+        quietRounds = 0
         promptWho("Who do you want to call?")
     }
 
     private fun promptWho(line: String) {
         status = line
         render()
-        sayThen(line) { listen(::handleWho, ::whoFailed) }
+        sayThen(line) { quietRounds = 0; listen(::handleWho, ::whoFailed) }
     }
 
     private fun whoFailed() {
@@ -206,7 +208,7 @@ class VoiceHomeActivity : Activity() {
         tries = 0
         status = "Phone, Messenger, or Video Messenger?"
         render()
-        sayThen(status) { listen(::handleMethod, ::methodFailed) }
+        sayThen(status) { quietRounds = 0; listen(::handleMethod, ::methodFailed) }
     }
 
     private fun methodFailed() {
@@ -219,7 +221,7 @@ class VoiceHomeActivity : Activity() {
         } else {
             status = "Sorry. Phone, Messenger, or Video Messenger?"
             render()
-            sayThen(status) { listen(::handleMethod, ::methodFailed) }
+            sayThen(status) { quietRounds = 0; listen(::handleMethod, ::methodFailed) }
         }
     }
 
@@ -307,6 +309,8 @@ class VoiceHomeActivity : Activity() {
         val r = SpeechRecognizer.createSpeechRecognizer(this)
         recognizer = r
         var delivered = false
+        var gotSpeech = false
+        val settle = Runnable { if (!delivered) try { r.stopListening() } catch (_: Exception) { } }
         errorText = ""
         heardText = ""
         listening = true
@@ -316,6 +320,7 @@ class VoiceHomeActivity : Activity() {
             override fun onResults(results: Bundle?) {
                 if (delivered || !active) return
                 delivered = true
+                handler.removeCallbacks(settle)
                 Quiet.set(this@VoiceHomeActivity, false)
                 listening = false
                 val l = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION) ?: arrayListOf()
@@ -325,6 +330,13 @@ class VoiceHomeActivity : Activity() {
             override fun onError(error: Int) {
                 if (delivered || !active) return
                 delivered = true
+                handler.removeCallbacks(settle)
+                // Heard nothing: listen again, up to three rounds in total.
+                if ((error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT || error == SpeechRecognizer.ERROR_NO_MATCH) && !gotSpeech && quietRounds < 2) {
+                    quietRounds++
+                    handler.postDelayed({ if (active) listen(onResult, onFail) }, 150)
+                    return
+                }
                 Quiet.set(this@VoiceHomeActivity, false)
                 // 11 = the phone's speech service disconnected. Wait a moment and try again.
                 if (error == 11 && serverRetries < 3) {
@@ -341,7 +353,10 @@ class VoiceHomeActivity : Activity() {
             override fun onRmsChanged(rmsdB: Float) {}
             override fun onPartialResults(partialResults: Bundle?) {
                 val l = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
-                if (!l.isNullOrEmpty()) { heardText = l[0]; heardView?.text = "I hear: " + l[0] }
+                if (!l.isNullOrEmpty()) {
+                    heardText = l[0]; heardView?.text = "I hear: " + l[0]
+                    if (l[0].isNotBlank()) { gotSpeech = true; handler.removeCallbacks(settle); handler.postDelayed(settle, 1400) }
+                }
             }
             override fun onReadyForSpeech(params: Bundle?) {
                 if (!active || delivered) return

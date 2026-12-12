@@ -18,9 +18,12 @@ class OneShotListener(private val ctx: Context) {
 
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
     private var serverRetries = 0
+    private var quietRounds = 0
+    private var gotSpeech = false
 
     fun start(done: (List<String>?, Int?) -> Unit) {
         serverRetries = 0
+        quietRounds = 0
         begin(done)
     }
 
@@ -29,10 +32,14 @@ class OneShotListener(private val ctx: Context) {
         Quiet.set(ctx, true)
         val rec = SpeechRecognizer.createSpeechRecognizer(ctx)
         r = rec
+        gotSpeech = false
         var delivered = false
+        // Once she has said something and goes quiet for a moment, finish right away instead of waiting.
+        val settle = Runnable { if (!delivered) try { rec.stopListening() } catch (_: Exception) { } }
         rec.setRecognitionListener(object : RecognitionListener {
             override fun onResults(results: Bundle?) {
                 if (delivered) return; delivered = true
+                main.removeCallbacks(settle)
                 Quiet.set(ctx, false)
                 val l = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                 if (l.isNullOrEmpty()) done(null, SpeechRecognizer.ERROR_NO_MATCH) else done(l, null)
@@ -40,6 +47,14 @@ class OneShotListener(private val ctx: Context) {
             override fun onError(error: Int) {
                 if (delivered) return
                 delivered = true
+                main.removeCallbacks(settle)
+                // Heard nothing: listen again, up to three rounds in total, without any chime.
+                if ((error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT || error == SpeechRecognizer.ERROR_NO_MATCH) && !gotSpeech && quietRounds < 2) {
+                    quietRounds++
+                    stop()
+                    main.postDelayed({ begin(done) }, 150)
+                    return
+                }
                 Quiet.set(ctx, false)
                 // 11 = the phone's speech service disconnected. Wait a moment and try again.
                 if (error == 11 && serverRetries < 3) {
@@ -52,7 +67,14 @@ class OneShotListener(private val ctx: Context) {
             }
             override fun onRmsChanged(rmsdB: Float) { onLevel?.invoke(rmsdB) }
             override fun onPartialResults(partialResults: Bundle?) {
-                partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.let { onPartial?.invoke(it) }
+                partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.let {
+                    if (it.isNotBlank()) {
+                        gotSpeech = true
+                        main.removeCallbacks(settle)
+                        main.postDelayed(settle, 1400)
+                    }
+                    onPartial?.invoke(it)
+                }
             }
             override fun onReadyForSpeech(params: Bundle?) { onReady?.invoke() }
             override fun onBeginningOfSpeech() {}
