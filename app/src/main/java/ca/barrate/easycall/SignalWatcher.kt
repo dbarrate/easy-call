@@ -116,7 +116,7 @@ class SignalWatcher : Service() {
         val n = baseNote("Watching the phone signal")
         if (Build.VERSION.SDK_INT >= 34) startForeground(ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         else startForeground(ID, n)
-        talker = Talker(this)
+        talker = Talker(this, always = true)
         if (checkSelfPermission(Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED) {
             @Suppress("DEPRECATION")
             getSystemService(TelephonyManager::class.java).listen(

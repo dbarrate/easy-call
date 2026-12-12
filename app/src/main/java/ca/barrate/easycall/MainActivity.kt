@@ -247,7 +247,7 @@ class MainActivity : Activity() {
             setOnClickListener {
                 val next = when { rate < 0.7f -> 0.8f; rate < 0.9f -> 1.0f; else -> 0.65f }
                 Prefs.setSpeechRate(this@MainActivity, next)
-                val t = Talker(this@MainActivity)
+                val t = Talker(this@MainActivity, always = true)
                 t.say("This is how fast I will talk.") { t.shutdown() }
                 build()
             }

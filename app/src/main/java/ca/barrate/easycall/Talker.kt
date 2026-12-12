@@ -8,8 +8,12 @@ import android.speech.tts.UtteranceProgressListener
 import java.util.Locale
 import java.util.UUID
 
-/** Speaks a line out loud, then runs `then` when it has finished. */
-class Talker(ctx: Context) {
+/**
+ * Speaks a line out loud, then runs `then` when it has finished.
+ * Once the offline "Hey Ali" voice is installed the questions are silent (the screen shows them instead),
+ * unless [always] is set, which alarms and warnings use.
+ */
+class Talker(private val ctx: Context, private val always: Boolean = false) {
     private val main = Handler(Looper.getMainLooper())
     private var tts: TextToSpeech? = null
     private var ok = false
@@ -35,7 +39,10 @@ class Talker(ctx: Context) {
         }
     }
 
+    private fun silent() = !always && VoskWake.available(ctx) && Prefs.wake(ctx)
+
     fun say(text: String, then: () -> Unit) {
+        if (silent()) { main.post { then() }; return }
         if (!initDone) { queue.add { say(text, then) }; return }
         val t = tts
         if (!ok || t == null) { then(); return }

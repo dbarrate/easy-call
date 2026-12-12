@@ -22,7 +22,7 @@ object MessengerLauncher {
     fun fallbackCall(ctx: Context, number: String?) {
         if (number.isNullOrBlank()) return
         val app = ctx.applicationContext
-        val t = Talker(app)
+        val t = Talker(app, always = true)
         t.say("Messenger didn't work. Calling by phone instead.") { t.shutdown() }
         Handler(Looper.getMainLooper()).postDelayed({
             try {
