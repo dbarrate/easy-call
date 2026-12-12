@@ -76,7 +76,7 @@ class HistoryActivity : Activity() {
                         CallLog.Calls.BLOCKED_TYPE -> Triple("✖", "Blocked", Colors.red)
                         else -> Triple("↙", "Received", Colors.grey)
                     }
-                    content.addView(bigButton("$arrow  $name\n$what · $whenText", color, 20f, 84).apply {
+                    content.addView((if (color == Colors.red) bigButton("$arrow  $name\n$what · $whenText", color, 20f, 84) else softButton("$arrow  $name\n$what · $whenText", 20f, 84)).apply {
                         gravity = Gravity.START or Gravity.CENTER_VERTICAL
                         setPadding(dp(20), 0, dp(12), 0)
                         if (number.isNotBlank()) setOnClickListener { call(number) }

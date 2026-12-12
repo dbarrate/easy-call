@@ -307,7 +307,7 @@ class TextActivity : Activity() {
                 if (list.isEmpty()) content.addView(label("No people yet. Open Setup to add them.", 20f, Colors.grey))
             }
         }
-        content.addView(bigButton(if (p != null) "Cancel" else "←  Back", Colors.grey, 20f, 64).apply {
+        content.addView(softButton(if (p != null) "Cancel" else "←  Back", 20f, 64).apply {
             setOnClickListener {
                 if (p != null) { stopAll(); person = null; method = null; message = ""; step = "who"; status = ""; render(); heyAli?.start() } else finish()
             }

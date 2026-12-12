@@ -147,7 +147,7 @@ class MainActivity : Activity() {
         })
 
         // --- keypad
-        content.addView(bigButton(if (showKeypad) "Hide keypad" else "Dial a number", Colors.blue, 24f, 80).apply {
+        content.addView(softButton(if (showKeypad) "Hide keypad" else "Dial a number", 24f, 80).apply {
             setOnClickListener { showKeypad = !showKeypad; build() }
         })
         if (showKeypad) buildKeypad()
@@ -229,7 +229,7 @@ class MainActivity : Activity() {
             VoskModel.downloading -> "⬇ " + VoskModel.status
             else -> "⬇ Download the “Hey Ali” voice (about 40 MB, use Wi-Fi)"
         }
-        content.addView(bigButton(voskLabel, if (VoskModel.ready(this)) Colors.green else Colors.blue, 18f, 72).apply {
+        content.addView(bigButton(voskLabel, if (VoskModel.ready(this)) Colors.green else Colors.gold, 18f, 72).apply {
             setOnClickListener {
                 if (VoskModel.ready(this@MainActivity) || VoskModel.downloading) return@setOnClickListener
                 VoskModel.download(this@MainActivity, { runOnUiThread { build() } }) { err ->
@@ -253,11 +253,11 @@ class MainActivity : Activity() {
             }
         })
         val helpNow = Prefs.help(this)
-        content.addView(bigButton("🆘 Help contact: " + (helpNow?.first ?: "not set"), Colors.grey, 20f, 64).apply {
+        content.addView(softButton("🆘 Help contact: " + (helpNow?.first ?: "not set"), 20f, 64).apply {
             setOnClickListener {
                 val favs = Prefs.favorites(this@MainActivity)
                 val names = (favs.map { it.first } + "None (hide the help button)").toTypedArray()
-                android.app.AlertDialog.Builder(this@MainActivity).setTitle("Who should the help button call?")
+                android.app.AlertDialog.Builder(this@MainActivity, R.style.AliDialog).setTitle("Who should the help button call?")
                     .setItems(names) { _, i ->
                         Prefs.setHelp(this@MainActivity, if (i < favs.size) favs[i] else null)
                         build()
@@ -274,7 +274,7 @@ class MainActivity : Activity() {
                     setTextIsSelectable(true)
                 }
                 val sv = ScrollView(this@MainActivity).apply { addView(tv); post { fullScroll(android.view.View.FOCUS_DOWN) } }
-                android.app.AlertDialog.Builder(this@MainActivity).setTitle("Activity log: signal, calls, voice")
+                android.app.AlertDialog.Builder(this@MainActivity, R.style.AliDialog).setTitle("Activity log: signal, calls, voice")
                     .setView(sv)
                     .setPositiveButton("Close", null)
                     .setNeutralButton("Copy") { _, _ ->
@@ -299,7 +299,7 @@ class MainActivity : Activity() {
         getSharedPreferences("report", MODE_PRIVATE).getString("helper", null)?.let { r ->
             content.addView(softButton("Show what the Messenger helper saw", 18f, 64).apply {
                 setOnClickListener {
-                    android.app.AlertDialog.Builder(this@MainActivity).setTitle("Messenger helper report")
+                    android.app.AlertDialog.Builder(this@MainActivity, R.style.AliDialog).setTitle("Messenger helper report")
                         .setMessage(r).setPositiveButton("OK", null).show()
                 }
             })
@@ -326,7 +326,7 @@ class MainActivity : Activity() {
                 val name = EditText(this@MainActivity).apply { hint = "Name exactly as Messenger shows it"; textSize = 22f }
                 val box = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(10), dp(20), 0) }
                 box.addView(name)
-                AlertDialog.Builder(this@MainActivity).setTitle("Messenger name").setView(box)
+                AlertDialog.Builder(this@MainActivity, R.style.AliDialog).setTitle("Messenger name").setView(box)
                     .setPositiveButton("Save") { _, _ ->
                         val n = name.text.toString().trim()
                         if (n.isNotEmpty()) { Prefs.saveAutoNames(this@MainActivity, Prefs.autoNames(this@MainActivity) + n); build() }
@@ -350,7 +350,7 @@ class MainActivity : Activity() {
         keys.chunked(3).forEach { row ->
             val line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
             row.forEach { k ->
-                line.addView(bigButton(k, Colors.grey, 34f, 84).apply {
+                line.addView(softButton(k, 34f, 84).apply {
                     layoutParams = LinearLayout.LayoutParams(0, dp(84), 1f).apply { setMargins(dp(4), dp(4), dp(4), dp(4)) }
                     setOnClickListener { dialed += k; build() }
                 })
@@ -424,7 +424,7 @@ class MainActivity : Activity() {
             textSize = 18f
         }
         box.addView(pick); box.addView(name); box.addView(num); box.addView(auto)
-        AlertDialog.Builder(this)
+        AlertDialog.Builder(this, R.style.AliDialog)
             .setTitle("Add a person")
             .setView(box)
             .setPositiveButton("Save") { _, _ ->
@@ -448,7 +448,7 @@ class MainActivity : Activity() {
             if (mid.isBlank()) "Set $name's Messenger name (for voice calls)" else "Messenger name: $mid (tap to change)",
             "Remove $name",
         )
-        AlertDialog.Builder(this).setTitle(name).setItems(items) { _, which ->
+        AlertDialog.Builder(this, R.style.AliDialog).setTitle(name).setItems(items) { _, which ->
             when (which) {
                 0 -> { Prefs.setAuto(this, number, !on); build() }
                 1 -> messengerIdDialog(name, number)
@@ -463,7 +463,7 @@ class MainActivity : Activity() {
         }
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(10), dp(20), 0) }
         box.addView(num)
-        AlertDialog.Builder(this).setTitle("Add buzzer number").setView(box)
+        AlertDialog.Builder(this, R.style.AliDialog).setTitle("Add buzzer number").setView(box)
             .setPositiveButton("Save") { _, _ ->
                 val n = num.text.toString().trim()
                 if (n.isNotEmpty()) { Prefs.saveBuzzNumbers(this, Prefs.buzzNumbers(this) + n); build() }
@@ -476,7 +476,7 @@ class MainActivity : Activity() {
         }
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(10), dp(20), 0) }
         box.addView(d)
-        AlertDialog.Builder(this).setTitle("Key to press").setView(box)
+        AlertDialog.Builder(this, R.style.AliDialog).setTitle("Key to press").setView(box)
             .setPositiveButton("Save") { _, _ ->
                 val k = d.text.toString().trim().take(1)
                 if (k.isNotEmpty() && k[0] in "0123456789*#") { Prefs.setBuzzDigit(this, k); build() }
@@ -490,7 +490,7 @@ class MainActivity : Activity() {
         }
         box.addView(id)
         box.addView(label("Find it in their Facebook profile link: facebook.com/THIS-PART", 16f, Colors.grey))
-        AlertDialog.Builder(this).setTitle("$name on Messenger").setView(box)
+        AlertDialog.Builder(this, R.style.AliDialog).setTitle("$name on Messenger").setView(box)
             .setPositiveButton("Save") { _, _ -> Prefs.setMessengerId(this, number, id.text.toString()); build() }
             .setNegativeButton("Cancel", null).show()
     }
@@ -540,7 +540,7 @@ class MainActivity : Activity() {
     }
 
     private fun confirmUpdate(info: Updater.Info) {
-        AlertDialog.Builder(this)
+        AlertDialog.Builder(this, R.style.AliDialog)
             .setTitle("Update Ali's App?")
             .setMessage("A newer version is ready. It will download, then Android asks you to tap Install. Your people and settings are kept.")
             .setPositiveButton("Update") { _, _ ->
@@ -558,7 +558,7 @@ class MainActivity : Activity() {
     }
 
     private fun confirmDelete(name: String, number: String) {
-        AlertDialog.Builder(this)
+        AlertDialog.Builder(this, R.style.AliDialog)
             .setTitle("Remove $name?")
             .setPositiveButton("Remove") { _, _ ->
                 Prefs.saveFavorites(this, Prefs.favorites(this).filterNot { it.first == name && it.second == number })
