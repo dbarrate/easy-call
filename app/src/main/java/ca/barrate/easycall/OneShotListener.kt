@@ -26,18 +26,21 @@ class OneShotListener(private val ctx: Context) {
 
     private fun begin(done: (List<String>?, Int?) -> Unit) {
         stop()
+        Quiet.set(ctx, true)
         val rec = SpeechRecognizer.createSpeechRecognizer(ctx)
         r = rec
         var delivered = false
         rec.setRecognitionListener(object : RecognitionListener {
             override fun onResults(results: Bundle?) {
                 if (delivered) return; delivered = true
+                Quiet.set(ctx, false)
                 val l = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                 if (l.isNullOrEmpty()) done(null, SpeechRecognizer.ERROR_NO_MATCH) else done(l, null)
             }
             override fun onError(error: Int) {
                 if (delivered) return
                 delivered = true
+                Quiet.set(ctx, false)
                 // 11 = the phone's speech service disconnected. Wait a moment and try again.
                 if (error == 11 && serverRetries < 3) {
                     serverRetries++
@@ -72,7 +75,7 @@ class OneShotListener(private val ctx: Context) {
         }
     }
 
-    fun stop() { try { r?.destroy() } catch (_: Exception) { }; r = null }
+    fun stop() { try { r?.destroy() } catch (_: Exception) { }; r = null; Quiet.set(ctx, false) }
 
     fun cancelRetries() { main.removeCallbacksAndMessages(null) }
 

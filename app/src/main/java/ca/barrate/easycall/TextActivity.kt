@@ -74,6 +74,7 @@ class TextActivity : Activity() {
 
     override fun onStop() {
         active = false
+        Quiet.set(this, false)
         stopAll()
         super.onStop()
     }
@@ -134,16 +135,9 @@ class TextActivity : Activity() {
             if (active && listening) {
                 status = "🎤 LISTENING… speak now"
                 render()
-                try { ToneGenerator(AudioManager.STREAM_MUSIC, 80).startTone(ToneGenerator.TONE_PROP_BEEP, 150) } catch (_: Exception) { }
             }
         }
         l.onPartial = { heard = it; heardView?.text = "I hear: $it" }
-        l.onLevel = { db ->
-            levelBar?.let { bar ->
-                val maxW = content.width - content.paddingLeft - content.paddingRight
-                bar.layoutParams = bar.layoutParams.apply { width = (maxW * ((db + 2f) / 12f).coerceIn(0f, 1f)).toInt().coerceAtLeast(dp(8)) }
-            }
-        }
         handler.postDelayed({
             if (active) l.start { results, err ->
                 listening = false
@@ -268,11 +262,6 @@ class TextActivity : Activity() {
             content.addView(label(status, 26f, if (listening) Colors.red else Colors.blue, bold = true).apply { setPadding(0, dp(14), 0, dp(8)) })
         }
         if (listening) {
-            levelBar = View(this).apply {
-                setBackgroundColor(Colors.red)
-                layoutParams = LinearLayout.LayoutParams(dp(8), dp(18)).apply { setMargins(0, dp(4), 0, dp(8)) }
-            }
-            content.addView(levelBar)
             heardView = label(if (heard.isEmpty()) "I hear: …" else "I hear: $heard", 22f, Color.DKGRAY)
             content.addView(heardView)
         } else if (error.isNotEmpty()) {

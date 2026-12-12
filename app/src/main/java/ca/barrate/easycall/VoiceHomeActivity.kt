@@ -124,6 +124,7 @@ class VoiceHomeActivity : Activity() {
         talker?.stop()
         recognizer?.destroy()
         recognizer = null
+        Quiet.set(this, false)
     }
 
     /** Speaks a line, then runs block. Runs it anyway after 7 seconds in case speech never finishes. */
@@ -296,6 +297,7 @@ class VoiceHomeActivity : Activity() {
             return
         }
         recognizer?.destroy()
+        Quiet.set(this, true)
         val r = SpeechRecognizer.createSpeechRecognizer(this)
         recognizer = r
         var delivered = false
@@ -308,6 +310,7 @@ class VoiceHomeActivity : Activity() {
             override fun onResults(results: Bundle?) {
                 if (delivered || !active) return
                 delivered = true
+                Quiet.set(this@VoiceHomeActivity, false)
                 listening = false
                 val l = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION) ?: arrayListOf()
                 heardText = l.firstOrNull() ?: ""
@@ -316,6 +319,7 @@ class VoiceHomeActivity : Activity() {
             override fun onError(error: Int) {
                 if (delivered || !active) return
                 delivered = true
+                Quiet.set(this@VoiceHomeActivity, false)
                 // 11 = the phone's speech service disconnected. Wait a moment and try again.
                 if (error == 11 && serverRetries < 3) {
                     serverRetries++
@@ -328,12 +332,7 @@ class VoiceHomeActivity : Activity() {
                 errorText = errorWords(error)
                 onFail()
             }
-            override fun onRmsChanged(rmsdB: Float) {
-                val bar = levelBar ?: return
-                val frac = ((rmsdB + 2f) / 12f).coerceIn(0f, 1f)
-                val maxW = content.width - content.paddingLeft - content.paddingRight
-                bar.layoutParams = bar.layoutParams.apply { width = (maxW * frac).toInt().coerceAtLeast(dp(8)) }
-            }
+            override fun onRmsChanged(rmsdB: Float) {}
             override fun onPartialResults(partialResults: Bundle?) {
                 val l = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                 if (!l.isNullOrEmpty()) { heardText = l[0]; heardView?.text = "I hear: " + l[0] }
@@ -342,7 +341,6 @@ class VoiceHomeActivity : Activity() {
                 if (!active || delivered) return
                 status = "🎤 LISTENING… speak now"
                 render()
-                beep()
             }
             override fun onBeginningOfSpeech() {}
             override fun onBufferReceived(buffer: ByteArray?) {}
@@ -409,11 +407,6 @@ class VoiceHomeActivity : Activity() {
             })
         }
         if (listening) {
-            levelBar = View(this).apply {
-                setBackgroundColor(Colors.red)
-                layoutParams = LinearLayout.LayoutParams(dp(8), dp(18)).apply { setMargins(0, dp(4), 0, dp(8)) }
-            }
-            content.addView(levelBar)
             heardView = label(if (heardText.isEmpty()) "I hear: …" else "I hear: $heardText", 22f, Color.DKGRAY)
             content.addView(heardView)
         } else {
