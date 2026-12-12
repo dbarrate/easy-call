@@ -30,6 +30,7 @@ class TextActivity : Activity() {
     private var talker: Talker? = null
     private var listener: OneShotListener? = null
     private var active = false
+    private var heyAli: HeyAli? = null
     private var listening = false
     private var status = ""
     private var heard = ""
@@ -55,6 +56,9 @@ class TextActivity : Activity() {
         setContentView(scroll)
         talker = Talker(this)
         listener = OneShotListener(this)
+        heyAli = HeyAli(this, talker!!, Nav.Cmd.TEXT, "who to text, Phone, Social media, or Home") { said -> handleWho(listOf(said)) }.also {
+            it.hint = { t, c -> status = t; if (!listening) render() }
+        }
     }
 
     override fun onStart() {
@@ -95,6 +99,7 @@ class TextActivity : Activity() {
         talker?.stop()
         listener?.cancelRetries()
         listener?.stop()
+        heyAli?.stop()
     }
 
     private fun sayThen(text: String, block: () -> Unit) {
@@ -149,7 +154,7 @@ class TextActivity : Activity() {
     private fun failed() {
         tries++
         if (!active) return
-        if (tries >= 2) { status = "Tap a button below, or tap the microphone"; render(); return }
+        if (tries >= 2) { status = "Tap a button below, or tap the microphone"; render(); heyAli?.start(); return }
         when (step) {
             "who" -> ask("Sorry, I didn't catch that. Who do you want to text?", ::handleWho)
             "method" -> ask("Sorry. Text message or Messenger?", ::handleMethod)
@@ -161,7 +166,7 @@ class TextActivity : Activity() {
     private fun cancelled(heardList: List<String>) = NameMatch.saysCancel(heardList)
 
     private fun handleWho(h: List<String>) {
-        if (cancelled(h)) { status = "Okay"; render(); return }
+        if (cancelled(h)) { status = "Okay"; render(); heyAli?.start(); return }
         val found = NameMatch.find(h, Prefs.favorites(this))
         val spoken = methodFrom(h)
         when {

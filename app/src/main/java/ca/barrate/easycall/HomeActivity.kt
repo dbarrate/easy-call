@@ -106,40 +106,13 @@ class HomeActivity : Activity() {
         }
     }
 
-    private enum class Cmd { PHONE, TEXT, SOCIAL, FACEBOOK, INSTAGRAM, EMAIL }
-
-    private fun parse(s: String): Cmd? {
-        val t = s.lowercase()
-        return when {
-            "facebook" in t && "messenger" !in t -> Cmd.FACEBOOK
-            "instagram" in t -> Cmd.INSTAGRAM
-            "email" in t || "e-mail" in t || "gmail" in t || "mail" in t.split(" ") -> Cmd.EMAIL
-            "social" in t -> Cmd.SOCIAL
-            "text" in t || "message" in t || "sms" in t -> Cmd.TEXT
-            "phone" in t || "call" in t || "ring" in t || "dial" in t -> Cmd.PHONE
-            else -> null
-        }
-    }
+    private fun parse(s: String): Nav.Cmd? = Nav.parse(s)?.takeIf { it != Nav.Cmd.HOME }
 
     private fun execute(said: String) {
         val cmd = parse(said) ?: return
         stopWake()
         busy = false
-        val fillers = setOf("open", "the", "call", "phone", "text", "message", "messages", "messaging", "social", "media", "please", "a", "to", "ring", "dial", "send", "go", "on", "my", "facebook", "instagram", "email", "mail", "gmail", "regular", "by", "messenger", "video")
-        val leftover = said.lowercase().split(" ", ",", ".").filter { it.isNotBlank() && it !in fillers }
-        val who = if (leftover.isNotEmpty()) said else null
-        fun launchApp(pkgs: List<String>, title: String) {
-            val i = pkgs.firstNotNullOfOrNull { packageManager.getLaunchIntentForPackage(it) }
-            if (i != null) startActivity(i) else android.widget.Toast.makeText(this, "$title isn't installed", android.widget.Toast.LENGTH_LONG).show()
-        }
-        when (cmd) {
-            Cmd.PHONE -> startActivity(Intent(this, VoiceHomeActivity::class.java).apply { who?.let { putExtra("who", it) } })
-            Cmd.TEXT -> startActivity(Intent(this, TextActivity::class.java).apply { who?.let { putExtra("who", it) } })
-            Cmd.SOCIAL -> startActivity(Intent(this, SocialActivity::class.java))
-            Cmd.FACEBOOK -> launchApp(listOf("com.facebook.katana", "com.facebook.lite"), "Facebook")
-            Cmd.INSTAGRAM -> launchApp(listOf("com.instagram.android"), "Instagram")
-            Cmd.EMAIL -> launchApp(listOf("com.google.android.gm", "com.google.android.gm.lite"), "Email")
-        }
+        Nav.execute(this, cmd, said)
     }
 
     override fun onStart() {

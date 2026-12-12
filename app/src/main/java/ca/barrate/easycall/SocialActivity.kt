@@ -15,6 +15,9 @@ import android.widget.Toast
 class SocialActivity : Activity() {
 
     private lateinit var content: LinearLayout
+    private var talker: Talker? = null
+    private var heyAli: HeyAli? = null
+    private var hintView: TextView? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -25,9 +28,28 @@ class SocialActivity : Activity() {
         }
         scroll.addView(content)
         setContentView(scroll)
+        talker = Talker(this)
+        heyAli = HeyAli(this, talker!!, Nav.Cmd.SOCIAL, "Facebook, Instagram, Email, or Home").also {
+            it.hint = { t, c -> hintView?.text = t; hintView?.setTextColor(c) }
+        }
     }
 
-    override fun onStart() { super.onStart(); render() }
+    override fun onStart() {
+        super.onStart()
+        render()
+        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), 31)
+        } else heyAli?.start()
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 31) heyAli?.start()
+    }
+
+    override fun onStop() { heyAli?.stop(); talker?.stop(); super.onStop() }
+
+    override fun onDestroy() { talker?.shutdown(); super.onDestroy() }
 
     private fun launchFor(pkgs: List<String>): Intent? {
         for (p in pkgs) packageManager.getLaunchIntentForPackage(p)?.let { return it }
@@ -69,6 +91,8 @@ class SocialActivity : Activity() {
     private fun render() {
         content.removeAllViews()
         content.addView(label("Social media", 32f, Colors.pink, bold = true).apply { setPadding(0, 0, 0, dp(8)) })
+        hintView = label("", 18f, Colors.grey)
+        content.addView(hintView)
         card("👥", "Facebook", Color.parseColor("#3A7BD5"), listOf("com.facebook.katana", "com.facebook.lite"))
         card("📷", "Instagram", Color.parseColor("#D4537E"), listOf("com.instagram.android"))
         card("✉️", "Email", Color.parseColor("#E08A1E"), listOf("com.google.android.gm", "com.google.android.gm.lite"))

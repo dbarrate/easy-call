@@ -38,6 +38,7 @@ class VoiceHomeActivity : Activity() {
     private var talker: Talker? = null
     private var recognizer: SpeechRecognizer? = null
     private var active = false
+    private var heyAli: HeyAli? = null
     private var lastPrompt = 0L
     private var tries = 0
     private var status = ""
@@ -54,6 +55,9 @@ class VoiceHomeActivity : Activity() {
         scroll.addView(content)
         setContentView(scroll)
         talker = Talker(this)
+        heyAli = HeyAli(this, talker!!, Nav.Cmd.PHONE, "who to call, Text messages, Social media, or Home") { said -> handleWho(listOf(said)) }.also {
+            it.hint = { t, c -> status = t; heardText = ""; if (!listening) render() }
+        }
         SignalWatcher.start(this)
     }
 
@@ -124,6 +128,7 @@ class VoiceHomeActivity : Activity() {
         talker?.stop()
         recognizer?.destroy()
         recognizer = null
+        heyAli?.stop()
         Quiet.set(this, false)
     }
 
@@ -164,13 +169,14 @@ class VoiceHomeActivity : Activity() {
         if (tries >= 2) {
             status = "Tap a name, or tap the microphone"
             render()
+            heyAli?.start()
         } else {
             promptWho("Sorry, I didn't catch that. Who do you want to call?")
         }
     }
 
     private fun handleWho(heard: List<String>) {
-        if (NameMatch.saysCancel(heard)) { status = "Okay"; render(); return }
+        if (NameMatch.saysCancel(heard)) { status = "Okay"; render(); heyAli?.start(); return }
         val people = Prefs.favorites(this)
         val found = NameMatch.find(heard, people)
         when {
