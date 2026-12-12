@@ -19,6 +19,8 @@ android {
         targetSdk = 34
         versionCode = commitCount
         versionName = "1.$commitCount"
+        // The Vosk voice engine ships native code; keep only the phone types she could have.
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
     }
 
     // One fixed signing key, so every build (here or on GitHub) can update the one before it.
@@ -47,4 +49,9 @@ android {
     kotlinOptions {
         jvmTarget = "17"
     }
+}
+
+dependencies {
+    implementation("net.java.dev.jna:jna:5.13.0@aar")
+    implementation("com.alphacephei:vosk-android:0.3.47")
 }

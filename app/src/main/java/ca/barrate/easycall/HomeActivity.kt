@@ -20,6 +20,7 @@ class HomeActivity : Activity() {
     private val handler = Handler(Looper.getMainLooper())
     private var shown = ""
     private var wake: WakeListener? = null
+    private var vosk: VoskWake? = null
     private var oneShot: OneShotListener? = null
     private var hintView: TextView? = null
     private var active = false
@@ -60,9 +61,15 @@ class HomeActivity : Activity() {
     private fun startWake() {
         if (!active || busy || !Prefs.wake(this)) { hint("Tap a button, or tap the microphone"); return }
         if (!hasMic()) { requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), 21); return }
+        if (VoskWake.available(this)) {
+            val v = vosk ?: VoskWake(this) { handler.post { heardWake("") } }.also { vosk = it }
+            hint("🎤 Say “Hey Ali”, then Phone, Text messages, or Social media", Colors.green)
+            v.start()
+            return
+        }
         val w = wake ?: WakeListener(this) { rest -> handler.post { heardWake(rest) } }.also { wake = it }
         if (!w.available()) { hint("Voice isn't available on this phone"); return }
-        hint("🎤 Say “Hey Ali”, then Phone, Text messages, or Social media", Colors.green)
+        hint("🎤 Say “Hey Ali”, then Phone, Text messages, or Social media\n(Setup has a better “Hey Ali” voice to download)", Colors.green)
         setQuiet(true)
         w.start()
     }
@@ -80,7 +87,7 @@ class HomeActivity : Activity() {
         }
     }
 
-    private fun stopWake() { setQuiet(false); wake?.stop(); oneShot?.cancelRetries(); oneShot?.stop() }
+    private fun stopWake() { setQuiet(false); vosk?.stop(); wake?.stop(); oneShot?.cancelRetries(); oneShot?.stop() }
 
     private fun ding() { try { android.media.ToneGenerator(android.media.AudioManager.STREAM_MUSIC, 80).startTone(android.media.ToneGenerator.TONE_PROP_BEEP2, 200) } catch (_: Exception) { } }
 

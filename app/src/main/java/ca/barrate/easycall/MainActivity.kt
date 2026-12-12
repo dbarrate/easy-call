@@ -224,6 +224,23 @@ class MainActivity : Activity() {
             setOnCheckedChangeListener { _, v -> Prefs.setWake(this@MainActivity, v) }
             setPadding(0, dp(12), 0, dp(12))
         })
+        val voskLabel = when {
+            VoskModel.ready(this) -> "✅ “Hey Ali” voice is installed"
+            VoskModel.downloading -> "⬇ " + VoskModel.status
+            else -> "⬇ Download the “Hey Ali” voice (about 40 MB, use Wi-Fi)"
+        }
+        content.addView(bigButton(voskLabel, if (VoskModel.ready(this)) Colors.green else Colors.blue, 18f, 72).apply {
+            setOnClickListener {
+                if (VoskModel.ready(this@MainActivity) || VoskModel.downloading) return@setOnClickListener
+                VoskModel.download(this@MainActivity, { runOnUiThread { build() } }) { err ->
+                    runOnUiThread {
+                        build()
+                        Toast.makeText(this@MainActivity, if (err == null) "“Hey Ali” voice installed" else "Download failed: $err", Toast.LENGTH_LONG).show()
+                    }
+                }
+                build()
+            }
+        })
         val rate = Prefs.speechRate(this)
         val rateName = when { rate < 0.7f -> "very slow"; rate < 0.9f -> "slow"; else -> "normal" }
         content.addView(bigButton("🗣 Voice speed: $rateName (tap to change)", Colors.grey, 18f, 64).apply {
