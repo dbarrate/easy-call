@@ -525,7 +525,7 @@ class MainActivity : Activity() {
             content.addView(label("✅ Messenger call button helper is on", 18f, Colors.green))
         }
         if (!isHomeApp()) {
-            content.addView(bigButton("Make this her home screen (optional)", Colors.grey, 20f, 72).apply {
+            content.addView(bigButton("🏠  Make Ali's App her Home button", Colors.pink, 20f, 80).apply {
                 setOnClickListener {
                     val rm = getSystemService(RoleManager::class.java)
                     if (rm.isRoleAvailable(RoleManager.ROLE_HOME)) {
@@ -533,9 +533,9 @@ class MainActivity : Activity() {
                     }
                 }
             })
-            content.addView(label("To undo: phone Settings, Apps, Default apps, Home app.", 16f, Colors.grey))
+            content.addView(label("Then the phone's round Home button always brings her back here, even from Instagram or Facebook. To undo: phone Settings, Apps, Default apps, Home app.", 16f, Colors.grey))
         } else {
-            content.addView(label("✅ This is her home screen", 18f, Colors.green))
+            content.addView(label("✅ The Home button brings her back to Ali's App", 18f, Colors.green))
         }
     }
 
