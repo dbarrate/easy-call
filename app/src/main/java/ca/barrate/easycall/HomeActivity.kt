@@ -63,16 +63,31 @@ class HomeActivity : Activity() {
         val w = wake ?: WakeListener(this) { rest -> handler.post { heardWake(rest) } }.also { wake = it }
         if (!w.available()) { hint("Voice isn't available on this phone"); return }
         hint("🎤 Say “Hey Ali”, then Phone, Text messages, or Social media", Colors.green)
+        setQuiet(true)
         w.start()
     }
 
-    private fun stopWake() { wake?.stop(); oneShot?.cancelRetries(); oneShot?.stop() }
+    private var quiet = false
+
+    /** Silences the phone's own "listening" chimes while we only wait for "Hey Ali". */
+    private fun setQuiet(on: Boolean) {
+        if (quiet == on) return
+        quiet = on
+        val am = getSystemService(android.media.AudioManager::class.java)
+        val streams = listOf(android.media.AudioManager.STREAM_MUSIC, android.media.AudioManager.STREAM_NOTIFICATION, android.media.AudioManager.STREAM_SYSTEM)
+        for (st in streams) {
+            try { am.adjustStreamVolume(st, if (on) android.media.AudioManager.ADJUST_MUTE else android.media.AudioManager.ADJUST_UNMUTE, 0) } catch (_: Exception) { }
+        }
+    }
+
+    private fun stopWake() { setQuiet(false); wake?.stop(); oneShot?.cancelRetries(); oneShot?.stop() }
 
     private fun ding() { try { android.media.ToneGenerator(android.media.AudioManager.STREAM_MUSIC, 80).startTone(android.media.ToneGenerator.TONE_PROP_BEEP2, 200) } catch (_: Exception) { } }
 
     private fun heardWake(rest: String) {
         if (!active) return
         busy = true
+        setQuiet(false)
         ding()
         if (parse(rest) != null) { execute(rest); return }
         hint("Yes? I'm listening…", Colors.pink)
