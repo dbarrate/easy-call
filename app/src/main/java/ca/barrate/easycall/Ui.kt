@@ -59,11 +59,11 @@ fun Context.label(text: String, sizeSp: Float, color: Int = Colors.ink, bold: Bo
         gravity = Gravity.CENTER
     }
 
-/** Plum and gold. "pink" is the old name for the main accent, which is now gold. */
+/** Plum and gold, nothing else. "green" is gold, "red" is rose, "blue" is orchid, "pink" is gold. */
 object Colors {
-    val green = Color.parseColor("#2E9E5B")
-    val red = Color.parseColor("#E4545F")
-    val blue = Color.parseColor("#5C86D6")
+    val green = Color.parseColor("#D9B26F")   // "go" actions: gold
+    val red = Color.parseColor("#D9607A")     // stop actions: rose
+    val blue = Color.parseColor("#B98FC4")    // quiet extras: orchid
     val grey = Color.parseColor("#B9A3BD")
     val pink = Color.parseColor("#D9B26F")
     val gold = pink
