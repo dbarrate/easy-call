@@ -56,7 +56,7 @@ class ExternalCallActivity : Activity() {
 
     private fun render() {
         val call = ExtCalls.current
-        if (call == null) { finish(); return }
+        if (call == null || call.answered) { stopVoice(); finish(); return }
         root.removeAllViews()
         root.addView(label(call.name, 40f, Color.WHITE, bold = true).apply {
             layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(40) }

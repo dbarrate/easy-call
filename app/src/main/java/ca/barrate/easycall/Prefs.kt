@@ -85,7 +85,12 @@ object Prefs {
 
     fun isAutoName(c: Context, title: String?): Boolean {
         if (title.isNullOrBlank()) return false
-        return autoNames(c).any { title.contains(it.trim(), ignoreCase = true) }
+        val words = title.lowercase().split(Regex("[^\\p{L}0-9]+")).filter { it.isNotEmpty() }
+        return autoNames(c).any { n ->
+            val name = n.trim()
+            name.isNotEmpty() && (title.contains(name, ignoreCase = true) ||
+                name.lowercase().split(Regex("[^\\p{L}0-9]+")).firstOrNull { it.length >= 3 }?.let { it in words } == true)
+        }
     }
 
     /** Off by default: auto-answering a video call would switch her camera on. */

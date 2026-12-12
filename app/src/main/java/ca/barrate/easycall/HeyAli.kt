@@ -39,7 +39,7 @@ class HeyAli(
     }
 
     private fun begin() {
-        if (!on) return
+        if (!on || ExtCalls.current != null) return
         if (VoskWake.available(act)) {
             val v = vosk ?: VoskWake(act) { handler.post { woke("") } }.also { vosk = it }
             hint?.invoke("🎤 Say “Hey Ali”, then $prompt", Colors.green)

@@ -61,6 +61,7 @@ class HomeActivity : Activity() {
     private fun startWake() {
         if (!active || busy || !Prefs.wake(this)) { hint("Tap a button, or tap the microphone"); return }
         if (!hasMic()) { requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), 21); return }
+        if (ExtCalls.current != null) return
         if (VoskWake.available(this)) {
             val v = vosk ?: VoskWake(this) { handler.post { heardWake("") } }.also { vosk = it }
             hint("🎤 Say “Hey Ali”, then Phone, Text messages, or Social media", Colors.green)

@@ -44,6 +44,7 @@ object ExtCalls {
         if (c.answered) return
         c.answered = true
         send(ctx, c.answer)
+        changed()
         // Messenger sometimes picks the earpiece when the call connects, so try a few times.
         listOf(1000L, 3000L, 6000L).forEach { d -> handler.postDelayed({ forceSpeaker(ctx) }, d) }
     }

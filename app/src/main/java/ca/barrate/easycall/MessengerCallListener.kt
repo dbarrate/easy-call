@@ -37,16 +37,23 @@ class MessengerCallListener : NotificationListenerService() {
         val decline = actions.firstOrNull { declineRx.matches(it.title ?: "") }
         val title = n.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString() ?: "Messenger"
         val text = n.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString() ?: ""
+        val sub = n.extras.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString() ?: ""
+        val big = n.extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString() ?: ""
         val video = "$title $text ${actions.joinToString(" ") { it.title ?: "" }}".contains("video", ignoreCase = true)
+        val auto = Prefs.isAutoName(this, "$title $sub $text $big")
 
         val ext = ExtCalls.Ext(sbn.key, title, video, answer.actionIntent, decline?.actionIntent)
         ExtCalls.current = ext
         showScreen(ext)
         ExtCalls.changed()
 
-        if (Prefs.isAutoName(this, title) && (!video || Prefs.autoVideo(this))) {
+        SignalLog.call(this, "MESSENGER ring: title='$title' text='$text' video=$video autoAnswerMatch=$auto autoNames=${Prefs.autoNames(this)}")
+        if (auto && (!video || Prefs.autoVideo(this))) {
             handler.postDelayed({
-                if (ExtCalls.current === ext && !ext.answered) ExtCalls.answer(this)
+                if (ExtCalls.current === ext && !ext.answered) {
+                    SignalLog.call(this, "MESSENGER auto-answering '$title'")
+                    ExtCalls.answer(this)
+                }
             }, Prefs.autoDelay(this) * 1000L)
         }
     }
