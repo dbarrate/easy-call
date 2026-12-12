@@ -224,7 +224,7 @@ class VoiceHomeActivity : Activity() {
     }
 
     private fun handleMethod(heard: List<String>) {
-        if (NameMatch.saysCancel(heard)) { person = null; status = "Okay"; render(); return }
+        if (NameMatch.saysCancel(heard)) { person = null; status = "Okay"; render(); heyAli?.start(); return }
         val m = NameMatch.method(heard)
         val p = person ?: return
         if (m == null) methodFailed() else go(p, m)
@@ -461,7 +461,7 @@ class VoiceHomeActivity : Activity() {
                 })
             }
             content.addView(bigButton("Cancel", Colors.grey, 22f, 64).apply {
-                setOnClickListener { stopAll(); person = null; status = ""; render() }
+                setOnClickListener { stopAll(); person = null; status = ""; render(); heyAli?.start() }
             })
         } else {
             val list = if (choices.isNotEmpty()) choices else people

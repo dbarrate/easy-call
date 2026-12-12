@@ -197,7 +197,7 @@ class TextActivity : Activity() {
     }
 
     private fun handleMethod(h: List<String>) {
-        if (cancelled(h)) { status = "Okay"; person = null; render(); return }
+        if (cancelled(h)) { status = "Okay"; person = null; render(); heyAli?.start(); return }
         val m = methodFrom(h)
         if (m == null) { error = "I didn't catch which."; failed() } else pick(m)
     }
@@ -208,7 +208,7 @@ class TextActivity : Activity() {
     }
 
     private fun handleMessage(h: List<String>) {
-        if (cancelled(h)) { status = "Okay"; person = null; method = null; render(); return }
+        if (cancelled(h)) { status = "Okay"; person = null; method = null; render(); heyAli?.start(); return }
         message = h[0].trim().replaceFirstChar { it.uppercase() }
         tries = 0; step = "confirm"
         val how = if (method == Method.MESSENGER) "on Messenger" else "by text message"
@@ -218,7 +218,7 @@ class TextActivity : Activity() {
     private fun handleConfirm(h: List<String>) {
         val t = h.joinToString(" ").lowercase()
         when {
-            cancelled(h) || "cancel" in t || "stop" in t || "no" in t.split(" ") -> { status = "Okay, not sent"; person = null; method = null; message = ""; render() }
+            cancelled(h) || "cancel" in t || "stop" in t || "no" in t.split(" ") -> { status = "Okay, not sent"; person = null; method = null; message = ""; render(); heyAli?.start() }
             "again" in t || "redo" in t || "change" in t || "repeat" in t -> pick(method ?: Method.SMS)
             "send" in t || "yes" in t || "okay" in t || "ok" in t.split(" ") || "go" in t.split(" ") -> send()
             else -> { error = "I didn't catch that."; failed() }
@@ -309,7 +309,7 @@ class TextActivity : Activity() {
         }
         content.addView(bigButton(if (p != null) "Cancel" else "←  Back", Colors.grey, 20f, 64).apply {
             setOnClickListener {
-                if (p != null) { stopAll(); person = null; method = null; message = ""; step = "who"; status = ""; render() } else finish()
+                if (p != null) { stopAll(); person = null; method = null; message = ""; step = "who"; status = ""; render(); heyAli?.start() } else finish()
             }
         })
     }
