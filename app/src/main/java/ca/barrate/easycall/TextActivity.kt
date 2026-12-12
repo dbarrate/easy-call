@@ -63,6 +63,7 @@ class TextActivity : Activity() {
 
     override fun onStart() {
         super.onStart()
+        SignalLog.dbg(this, "SCREEN", "Text opened")
         active = true
         render()
         val who = intent.getStringExtra("who")

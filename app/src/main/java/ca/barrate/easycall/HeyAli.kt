@@ -55,6 +55,7 @@ class HeyAli(
 
     private fun woke(rest: String) {
         if (!on) return
+        SignalLog.dbg(act, "HEYALI", "${act.javaClass.simpleName}: woke, rest='$rest'")
         vosk?.stop(); wake?.stop()
         Quiet.set(act, false)
         if (Nav.parse(rest) != null) { said(rest); return }
@@ -71,6 +72,7 @@ class HeyAli(
     private fun said(s: String) {
         if (!on) return
         val cmd = Nav.parse(s)
+        SignalLog.dbg(act, "HEYALI", "${act.javaClass.simpleName}: heard '$s' -> $cmd")
         when {
             cmd == null -> sorry()
             cmd == screen -> {

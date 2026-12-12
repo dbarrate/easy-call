@@ -31,6 +31,7 @@ object Nav {
 
     fun execute(act: Activity, cmd: Cmd, said: String) {
         val who = if (leftover(said).isNotEmpty()) said else null
+        SignalLog.dbg(act, "NAV", "${act.javaClass.simpleName} -> $cmd (name: $who)")
         fun launchApp(pkgs: List<String>, title: String) {
             val i = pkgs.firstNotNullOfOrNull { act.packageManager.getLaunchIntentForPackage(it) }
             if (i != null) act.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

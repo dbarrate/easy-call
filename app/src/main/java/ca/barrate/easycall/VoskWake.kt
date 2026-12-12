@@ -28,7 +28,8 @@ class VoskWake(private val ctx: Context, private val onWake: () -> Unit) {
         fired = false
         Thread {
             try {
-                val model = loadModel() ?: run { running = false; return@Thread }
+                val model = loadModel() ?: run { SignalLog.dbg(ctx, "VOSK", "no model, can't start"); running = false; return@Thread }
+                SignalLog.dbg(ctx, "VOSK", "listening for Hey Ali")
                 val rec = Recognizer(model, 16000.0f, "[\"hey ali\", \"hi ali\", \"okay ali\", \"hello ali\", \"[unk]\"]")
                 main.post {
                     if (!running) { rec.close(); return@post }
@@ -43,6 +44,7 @@ class VoskWake(private val ctx: Context, private val onWake: () -> Unit) {
                     }
                 }
             } catch (e: Throwable) {
+                SignalLog.dbg(ctx, "VOSK", "failed to start: ${e.message}")
                 running = false
             }
         }.start()
@@ -68,6 +70,7 @@ class VoskWake(private val ctx: Context, private val onWake: () -> Unit) {
         val text = try { JSONObject(json).optString(key) } catch (_: Exception) { "" }
         if (phrases.containsMatchIn(text)) {
             fired = true
+            SignalLog.dbg(ctx, "VOSK", "heard wake phrase: '$text'")
             main.post { stop(); onWake() }
         }
     }
@@ -78,6 +81,7 @@ class VoskWake(private val ctx: Context, private val onWake: () -> Unit) {
         override fun onFinalResult(hypothesis: String?) = check(hypothesis, "text")
         override fun onError(exception: Exception?) {
             if (!running) return
+            SignalLog.dbg(ctx, "VOSK", "error ${exception?.message}")
             main.postDelayed({ if (running) { val s = service; try { s?.stop(); s?.startListening(this) } catch (_: Exception) { } } }, 1500)
         }
         override fun onTimeout() {}

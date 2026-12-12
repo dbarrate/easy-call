@@ -40,6 +40,7 @@ class OneShotListener(private val ctx: Context) {
             override fun onResults(results: Bundle?) {
                 if (delivered) return; delivered = true
                 main.removeCallbacks(settle)
+                SignalLog.dbg(ctx, "VOICE", "result: ${results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.take(3)}")
                 Quiet.set(ctx, false)
                 val l = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                 if (l.isNullOrEmpty()) done(null, SpeechRecognizer.ERROR_NO_MATCH) else done(l, null)
@@ -48,6 +49,7 @@ class OneShotListener(private val ctx: Context) {
                 if (delivered) return
                 delivered = true
                 main.removeCallbacks(settle)
+                SignalLog.dbg(ctx, "VOICE", "error $error (gotSpeech=$gotSpeech quietRounds=$quietRounds serverRetries=$serverRetries)")
                 // Heard nothing: listen again, up to three rounds in total, without any chime.
                 if ((error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT || error == SpeechRecognizer.ERROR_NO_MATCH) && !gotSpeech && quietRounds < 2) {
                     quietRounds++
@@ -76,7 +78,7 @@ class OneShotListener(private val ctx: Context) {
                     onPartial?.invoke(it)
                 }
             }
-            override fun onReadyForSpeech(params: Bundle?) { onReady?.invoke() }
+            override fun onReadyForSpeech(params: Bundle?) { SignalLog.dbg(ctx, "VOICE", "mic ready"); onReady?.invoke() }
             override fun onBeginningOfSpeech() {}
             override fun onBufferReceived(buffer: ByteArray?) {}
             override fun onEndOfSpeech() {}

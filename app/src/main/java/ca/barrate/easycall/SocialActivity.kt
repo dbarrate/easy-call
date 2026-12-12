@@ -36,6 +36,7 @@ class SocialActivity : Activity() {
 
     override fun onStart() {
         super.onStart()
+        SignalLog.dbg(this, "SCREEN", "Social opened")
         render()
         if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
             requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), 31)

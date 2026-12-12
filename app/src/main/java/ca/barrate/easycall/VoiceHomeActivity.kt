@@ -74,6 +74,7 @@ class VoiceHomeActivity : Activity() {
 
     override fun onStart() {
         super.onStart()
+        SignalLog.dbg(this, "SCREEN", "Phone opened")
         active = true
         render()
         ticker.removeCallbacks(tick)
@@ -331,6 +332,7 @@ class VoiceHomeActivity : Activity() {
                 if (delivered || !active) return
                 delivered = true
                 handler.removeCallbacks(settle)
+                SignalLog.dbg(this@VoiceHomeActivity, "VOICE", "Phone screen error $error (gotSpeech=$gotSpeech quietRounds=$quietRounds)")
                 // Heard nothing: listen again, up to three rounds in total.
                 if ((error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT || error == SpeechRecognizer.ERROR_NO_MATCH) && !gotSpeech && quietRounds < 2) {
                     quietRounds++

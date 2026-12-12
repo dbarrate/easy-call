@@ -82,6 +82,7 @@ class HomeActivity : Activity() {
 
     private fun heardWake(rest: String) {
         if (!active) return
+        SignalLog.dbg(this, "HEYALI", "HomeActivity: woke, rest='$rest'")
         busy = true
         setQuiet(false)
         if (parse(rest) != null) { execute(rest); return }
@@ -100,6 +101,7 @@ class HomeActivity : Activity() {
     }
 
     private fun retry(said: String) {
+        SignalLog.dbg(this, "HEYALI", "HomeActivity: didn't understand '$said'")
         hint("Sorry, I didn't get that", Colors.red)
         talker?.say("Sorry. Say phone, text messages, or social media.") {
             busy = false
@@ -111,6 +113,7 @@ class HomeActivity : Activity() {
 
     private fun execute(said: String) {
         val cmd = parse(said) ?: return
+        SignalLog.dbg(this, "HEYALI", "HomeActivity: heard '$said' -> $cmd")
         stopWake()
         busy = false
         Nav.execute(this, cmd, said)
@@ -118,6 +121,7 @@ class HomeActivity : Activity() {
 
     override fun onStart() {
         super.onStart()
+        SignalLog.dbg(this, "SCREEN", "Home opened (voice engine: ${if (VoskWake.available(this)) "Vosk" else "phone speech"})")
         active = true
         busy = false
         render()

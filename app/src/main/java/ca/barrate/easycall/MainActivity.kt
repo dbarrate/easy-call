@@ -264,7 +264,7 @@ class MainActivity : Activity() {
                     }.setNegativeButton("Cancel", null).show()
             }
         })
-        content.addView(bigButton("📈 Signal log", Colors.grey, 20f, 64).apply {
+        content.addView(bigButton("📈 Activity log (copy it to Claude)", Colors.grey, 20f, 64).apply {
             setOnClickListener {
                 val tv = android.widget.TextView(this@MainActivity).apply {
                     text = SignalLog.read(this@MainActivity).ifEmpty { "Nothing logged yet." }
@@ -274,7 +274,7 @@ class MainActivity : Activity() {
                     setTextIsSelectable(true)
                 }
                 val sv = ScrollView(this@MainActivity).apply { addView(tv); post { fullScroll(android.view.View.FOCUS_DOWN) } }
-                android.app.AlertDialog.Builder(this@MainActivity).setTitle("Signal and call log")
+                android.app.AlertDialog.Builder(this@MainActivity).setTitle("Activity log: signal, calls, voice")
                     .setView(sv)
                     .setPositiveButton("Close", null)
                     .setNeutralButton("Copy") { _, _ ->
