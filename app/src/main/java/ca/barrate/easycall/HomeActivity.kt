@@ -191,8 +191,25 @@ class HomeActivity : Activity() {
     private fun render() {
         content.removeAllViews()
         shown = stateKey()
-        content.addView(label(greeting(), 32f, Colors.pink, bold = true))
-        content.addView(label(clock(), 20f, Colors.grey).apply { setPadding(0, 0, 0, dp(4)) })
+        val top = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.TOP }
+        val heading = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
+        }
+        heading.addView(label(greeting(), 32f, Colors.pink, bold = true).apply { gravity = Gravity.START })
+        heading.addView(label(clock(), 20f, Colors.grey).apply { gravity = Gravity.START; setPadding(0, 0, 0, dp(4)) })
+        top.addView(heading)
+        top.addView(TextView(this).apply {
+            text = "⚙ Settings"
+            textSize = 16f
+            setTextColor(Colors.ink)
+            gravity = Gravity.CENTER
+            setPadding(dp(14), dp(8), dp(14), dp(8))
+            background = GradientDrawable().apply { setColor(Colors.card); setStroke(dp(1), Colors.gold); cornerRadius = dp(20).toFloat() }
+            layoutParams = LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(4) }
+            setOnClickListener { startActivity(Intent(this@HomeActivity, MainActivity::class.java)) }
+        })
+        content.addView(top)
         hintView = label(if (Prefs.wake(this)) "🎤 Say “Hey Ali”, then Phone, Text messages, or Social media" else "Tap a button below", 18f, Colors.grey)
             .apply { setPadding(dp(8), 0, dp(8), dp(8)) }
         content.addView(hintView)
@@ -227,30 +244,12 @@ class HomeActivity : Activity() {
             })
         }
 
-        content.addView(bigButton("🎤  Tap and say what you want", Colors.green, 20f, 72).apply {
-            setOnClickListener { stopWake(); handler.removeCallbacksAndMessages(null); heardWake("") }
-        })
         content.addView(card("📞", "Phone", "Call someone", Colors.green) { startActivity(Intent(this, VoiceHomeActivity::class.java)) })
         content.addView(card("💬", "Text messages", "Send a text", Colors.blue) { startActivity(Intent(this, TextActivity::class.java)) })
         content.addView(card("📱", "Social media", "Facebook, Instagram, email", Color.parseColor("#7B5FC7")) {
             startActivity(Intent(this, SocialActivity::class.java))
         })
 
-        val help = Prefs.help(this)
-        if (help != null) {
-            content.addView(bigButton("🆘  Call ${help.first} for help", Colors.red, 24f, 96).apply {
-                setOnClickListener {
-                    try {
-                        if (checkSelfPermission(android.Manifest.permission.CALL_PHONE) == android.content.pm.PackageManager.PERMISSION_GRANTED)
-                            getSystemService(android.telecom.TelecomManager::class.java)
-                                .placeCall(android.net.Uri.fromParts("tel", help.second, null), Bundle())
-                    } catch (_: Exception) { }
-                }
-            })
-        }
-        content.addView(softButton("⚙  Setup", 18f, 56).apply {
-            setOnClickListener { startActivity(Intent(this@HomeActivity, MainActivity::class.java)) }
-        })
         content.addView(versionLabel())
     }
 }
