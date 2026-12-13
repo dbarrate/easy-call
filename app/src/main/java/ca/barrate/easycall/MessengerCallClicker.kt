@@ -67,6 +67,7 @@ class MessengerCallClicker : AccessibilityService() {
             listOf(2000L, 4000L, 7000L).forEach { d ->
                 android.os.Handler(mainLooper).postDelayed({ ExtCalls.forceSpeaker(applicationContext) }, d)
             }
+            ExtCalls.keepSpeaker(applicationContext)
         }
     }
 
