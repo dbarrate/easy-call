@@ -105,6 +105,7 @@ class MainActivity : Activity() {
 
         content.addView(label("Ali's App", 34f, Colors.pink, bold = true))
         content.addView(versionLabel())
+        heyAli?.let { content.addView(it.makeLine()) }
         update?.let { u ->
             content.addView(softButton("⬆ New version available. Tap to update", 22f, 80).apply {
                 setOnClickListener { confirmUpdate(u) }

@@ -16,7 +16,23 @@ class HeyAli(
     private val prompt: String,
     private val onPerson: ((String) -> Unit)? = null,
 ) {
-    var hint: ((String, Int) -> Unit)? = null
+    private var line: android.widget.TextView? = null
+    private var lineText = "🎤 Say “Hey Ali”, then $prompt"
+    private var lineColor = Colors.green
+
+    private fun show(t: String, c: Int) {
+        lineText = t; lineColor = c
+        line?.let { it.text = t; it.setTextColor(c) }
+    }
+
+    /** The same "Say Hey Ali" line on every page. Call it each time the screen is rebuilt, and put the result under the title. */
+    fun makeLine(): android.widget.TextView {
+        val v = act.label(lineText, 18f, lineColor).apply {
+            setPadding(act.dp(8), act.dp(2), act.dp(8), act.dp(10))
+        }
+        line = v
+        return v
+    }
     private val handler = Handler(Looper.getMainLooper())
     private var vosk: VoskWake? = null
     private var wake: WakeListener? = null
@@ -42,13 +58,13 @@ class HeyAli(
         if (!on || ExtCalls.current != null) return
         if (VoskWake.available(act)) {
             val v = vosk ?: VoskWake(act) { handler.post { woke("") } }.also { vosk = it }
-            hint?.invoke("🎤 Say “Hey Ali”, then $prompt", Colors.green)
+            show("🎤 Say “Hey Ali”, then $prompt", Colors.green)
             v.start()
             return
         }
         val w = wake ?: WakeListener(act) { rest -> handler.post { woke(rest) } }.also { wake = it }
         if (!w.available()) return
-        hint?.invoke("🎤 Say “Hey Ali”, then $prompt", Colors.green)
+        show("🎤 Say “Hey Ali”, then $prompt", Colors.green)
         Quiet.set(act, true)
         w.start()
     }
@@ -59,9 +75,9 @@ class HeyAli(
         vosk?.stop(); wake?.stop()
         Quiet.set(act, false)
         if (Nav.parse(rest) != null) { said(rest); return }
-        hint?.invoke("Yes? I'm listening…", Colors.pink)
+        show("Yes? I'm listening…", Colors.pink)
         Ding.play()
-        oneShot.onReady = { hint?.invoke("🎤 LISTENING… say what you want", Colors.red) }
+        oneShot.onReady = { show("🎤 LISTENING… say what you want", Colors.red) }
         handler.postDelayed({
             if (on) oneShot.start { results, _ -> said(results?.firstOrNull() ?: "") }
         }, Ding.WAIT_MS)
@@ -82,7 +98,7 @@ class HeyAli(
     }
 
     private fun sorry() {
-        hint?.invoke("Sorry, I didn't get that", Colors.red)
+        show("Sorry, I didn't get that", Colors.red)
         talker.say("Sorry. Say $prompt.") {
             if (on) handler.postDelayed({ begin() }, 500)
         }

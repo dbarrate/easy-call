@@ -29,9 +29,7 @@ class SocialActivity : Activity() {
         scroll.addView(content)
         setContentView(scroll)
         talker = Talker(this)
-        heyAli = HeyAli(this, talker!!, Nav.Cmd.SOCIAL, "Facebook, Instagram, YouTube, Email, or Home").also {
-            it.hint = { t, c -> hintView?.text = t; hintView?.setTextColor(c) }
-        }
+        heyAli = HeyAli(this, talker!!, Nav.Cmd.SOCIAL, "Facebook, Instagram, YouTube, Email, or Home")
     }
 
     override fun onStart() {
@@ -92,8 +90,7 @@ class SocialActivity : Activity() {
     private fun render() {
         content.removeAllViews()
         content.addView(label("Social media", 32f, Colors.pink, bold = true).apply { setPadding(0, 0, 0, dp(8)) })
-        hintView = label("", 18f, Colors.grey)
-        content.addView(hintView)
+        content.addView(heyAli!!.makeLine())
         card("👥", "Facebook", Color.parseColor("#3A7BD5"), listOf("com.facebook.katana", "com.facebook.lite"))
         card("📷", "Instagram", Color.parseColor("#D4537E"), listOf("com.instagram.android"))
         card("▶️", "YouTube", Color.parseColor("#E08A1E"), listOf("com.google.android.youtube"))

@@ -49,7 +49,8 @@ class HistoryActivity : Activity() {
     private fun build() {
         content.removeAllViews()
         content.addView(softButton("←  Back", 26f, 80).apply { setOnClickListener { finish() } })
-        content.addView(label("Recent calls", 32f, Colors.ink, bold = true).apply { setPadding(0, dp(8), 0, dp(8)) })
+        content.addView(label("Recent calls", 32f, Colors.ink, bold = true).apply { setPadding(0, dp(8), 0, dp(2)) })
+        heyAli?.let { content.addView(it.makeLine()) }
         if (checkSelfPermission(Manifest.permission.READ_CALL_LOG) != PackageManager.PERMISSION_GRANTED) {
             content.addView(label("Allow call history in the main screen setup first.", 20f, Colors.grey))
             return

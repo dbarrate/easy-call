@@ -70,7 +70,7 @@ class HomeActivity : Activity() {
         }
         val w = wake ?: WakeListener(this) { rest -> handler.post { heardWake(rest) } }.also { wake = it }
         if (!w.available()) { hint("Voice isn't available on this phone"); return }
-        hint("🎤 Say “Hey Ali”, then Phone, Text messages, or Social media\n(Setup has a better “Hey Ali” voice to download)", Colors.green)
+        hint("🎤 Say “Hey Ali”, then Phone, Text messages, or Social media", Colors.green)
         setQuiet(true)
         w.start()
     }

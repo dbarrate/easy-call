@@ -97,7 +97,8 @@ class ThreadActivity : Activity() {
         content.removeAllViews()
         val name = Sms.nameFor(this, address)
         content.addView(softButton("←  All messages", 18f, 56).apply { setOnClickListener { finish() } })
-        content.addView(label(name, 30f, Colors.pink, bold = true).apply { setPadding(0, dp(4), 0, dp(8)) })
+        content.addView(label(name, 30f, Colors.pink, bold = true).apply { setPadding(0, dp(4), 0, dp(2)) })
+        heyAli?.let { content.addView(it.makeLine()) }
 
         val msgs = if (thread != 0L) Sms.messages(this, thread) else emptyList()
         if (msgs.isEmpty()) content.addView(label("No texts yet. Say something below.", 18f, Colors.grey))

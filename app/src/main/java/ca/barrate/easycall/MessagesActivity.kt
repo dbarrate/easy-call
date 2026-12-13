@@ -70,7 +70,8 @@ class MessagesActivity : Activity() {
 
     private fun render() {
         content.removeAllViews()
-        content.addView(label("Messages", 32f, Colors.pink, bold = true).apply { setPadding(0, 0, 0, dp(8)) })
+        content.addView(label("Messages", 32f, Colors.pink, bold = true))
+        heyAli?.let { content.addView(it.makeLine()) }
 
         content.addView(bigButton("✏️  New text (say who)", Colors.green, 24f, 84).apply {
             setOnClickListener { startActivity(Intent(this@MessagesActivity, TextActivity::class.java)) }

@@ -56,8 +56,7 @@ class TextActivity : Activity() {
         setContentView(scroll)
         talker = Talker(this)
         listener = OneShotListener(this)
-        heyAli = HeyAli(this, talker!!, Nav.Cmd.TEXT, "who to text, Phone, Social media, or Home") { said -> handleWho(listOf(said)) }.also {
-            it.hint = { t, c -> status = t; if (!listening) render() }
+        heyAli = HeyAli(this, talker!!, Nav.Cmd.TEXT, "who to text, Home, Phone, or Social media") { said -> handleWho(listOf(said)) }.also {
         }
     }
 
@@ -266,6 +265,7 @@ class TextActivity : Activity() {
         heardView = null; levelBar = null
         scroll.setBackgroundColor(if (listening) Colors.bgListening else Colors.bg)
         content.addView(label("Text message", 32f, Colors.pink, bold = true))
+        heyAli?.let { content.addView(it.makeLine()) }
         if (status.isNotEmpty()) {
             content.addView(label(status, 26f, if (listening) Colors.red else Colors.blue, bold = true).apply { setPadding(0, dp(14), 0, dp(8)) })
         }

@@ -56,8 +56,7 @@ class VoiceHomeActivity : Activity() {
         scroll.addView(content)
         setContentView(scroll)
         talker = Talker(this)
-        heyAli = HeyAli(this, talker!!, Nav.Cmd.PHONE, "who to call, Text messages, Social media, or Home") { said -> handleWho(listOf(said)) }.also {
-            it.hint = { t, c -> status = t; heardText = ""; if (!listening) render() }
+        heyAli = HeyAli(this, talker!!, Nav.Cmd.PHONE, "who to call, Home, Text messages, or Social media") { said -> handleWho(listOf(said)) }.also {
         }
         SignalWatcher.start(this)
     }
@@ -406,6 +405,7 @@ class VoiceHomeActivity : Activity() {
         scroll.setBackgroundColor(if (listening) Colors.bgListening else Colors.bg)
         content.addView(label("Ali's App", 32f, Colors.pink, bold = true))
         content.addView(versionLabel())
+        heyAli?.let { content.addView(it.makeLine()) }
         lastSig = SignalWatcher.signalOk(this)
         if (lastSig == false) {
             content.addView(label("⚠️ NO PHONE SIGNAL\nCalls can't come in right now", 26f, Colors.red, bold = true).apply {
