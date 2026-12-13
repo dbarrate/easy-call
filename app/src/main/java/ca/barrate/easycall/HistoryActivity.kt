@@ -19,6 +19,8 @@ import android.widget.Toast
 class HistoryActivity : Activity() {
 
     private lateinit var content: LinearLayout
+    private var talker: Talker? = null
+    private var heyAli: HeyAli? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -29,12 +31,20 @@ class HistoryActivity : Activity() {
         }
         scroll.addView(content)
         setContentView(scroll)
+        talker = Talker(this)
+        heyAli = HeyAli(this, talker!!, null, "Home, Phone, Text messages, or Social media")
     }
 
     override fun onResume() {
         super.onResume()
         build()
+        SignalLog.dbg(this, "SCREEN", "History opened")
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) heyAli?.start()
     }
+
+    override fun onPause() { heyAli?.stop(); talker?.stop(); super.onPause() }
+
+    override fun onDestroy() { talker?.shutdown(); super.onDestroy() }
 
     private fun build() {
         content.removeAllViews()

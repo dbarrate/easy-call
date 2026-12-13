@@ -74,7 +74,8 @@ class TextActivity : Activity() {
             return
         }
         if (!hasMic()) { requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 11); return }
-        if (System.currentTimeMillis() - lastPrompt > 20_000 && Prefs.favorites(this).isNotEmpty()) startOver()
+        // Quiet on open, like the Phone screen: she says "Hey Ali", or taps the microphone or a name.
+        heyAli?.start()
     }
 
     override fun onStop() {
@@ -88,7 +89,7 @@ class TextActivity : Activity() {
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == 11 && hasMic() && active) startOver()
+        if (requestCode == 11 && hasMic() && active) heyAli?.start()
         if (requestCode == 12 && checkSelfPermission(Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED) send()
     }
 

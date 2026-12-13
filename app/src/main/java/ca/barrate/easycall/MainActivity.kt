@@ -55,8 +55,13 @@ class MainActivity : Activity() {
         }
         scroll.addView(content)
         setContentView(scroll)
+        talker = Talker(this)
+        heyAli = HeyAli(this, talker!!, null, "Home, Phone, Text messages, or Social media")
         handleDialIntent(intent)
     }
+
+    private var talker: Talker? = null
+    private var heyAli: HeyAli? = null
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
@@ -80,12 +85,18 @@ class MainActivity : Activity() {
             Updater.check(this) { info, _ -> if (info != null) { update = info; build() } }
         }
         handler.post(ticker)
+        SignalLog.dbg(this, "SCREEN", "Settings opened")
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) heyAli?.start()
     }
 
     override fun onPause() {
         handler.removeCallbacks(ticker)
+        heyAli?.stop()
+        talker?.stop()
         super.onPause()
     }
+
+    override fun onDestroy() { talker?.shutdown(); super.onDestroy() }
 
     // ---------------------------------------------------------------- screen
 
