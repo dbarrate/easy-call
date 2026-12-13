@@ -87,17 +87,15 @@ class HomeActivity : Activity() {
         setQuiet(false)
         if (parse(rest) != null) { execute(rest); return }
         hint("Yes? I'm listening…", Colors.pink)
-        talker?.say("Yes?") {
-            if (!active) return@say
-            val l = oneShot ?: return@say
-            l.onReady = { hint("🎤 LISTENING… say what you want", Colors.red) }
-            handler.postDelayed({
-                if (active) l.start { results, _ ->
-                    val said = results?.firstOrNull() ?: ""
-                    if (parse(said) != null) execute(said) else { retry(said) }
-                }
-            }, 150)
-        }
+        Ding.play()
+        val l = oneShot ?: return
+        l.onReady = { hint("🎤 LISTENING… say what you want", Colors.red) }
+        handler.postDelayed({
+            if (active) l.start { results, _ ->
+                val said = results?.firstOrNull() ?: ""
+                if (parse(said) != null) execute(said) else { retry(said) }
+            }
+        }, Ding.WAIT_MS)
     }
 
     private fun retry(said: String) {

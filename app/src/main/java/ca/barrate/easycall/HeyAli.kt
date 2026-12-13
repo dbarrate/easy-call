@@ -60,13 +60,11 @@ class HeyAli(
         Quiet.set(act, false)
         if (Nav.parse(rest) != null) { said(rest); return }
         hint?.invoke("Yes? I'm listening…", Colors.pink)
-        talker.say("Yes?") {
-            if (!on) return@say
-            oneShot.onReady = { hint?.invoke("🎤 LISTENING… say what you want", Colors.red) }
-            handler.postDelayed({
-                if (on) oneShot.start { results, _ -> said(results?.firstOrNull() ?: "") }
-            }, 50)
-        }
+        Ding.play()
+        oneShot.onReady = { hint?.invoke("🎤 LISTENING… say what you want", Colors.red) }
+        handler.postDelayed({
+            if (on) oneShot.start { results, _ -> said(results?.firstOrNull() ?: "") }
+        }, Ding.WAIT_MS)
     }
 
     private fun said(s: String) {
