@@ -121,11 +121,9 @@ class InCallActivity : Activity() {
             }
         } else {
             stopVoice()
-            if (Prefs.voice(this) && !ending) startVoice(endOnly = true)
             root.addView(label("🔊 Speaker is on", 24f, Color.parseColor("#E9CF9B")).apply {
                 setPadding(0, dp(24), 0, dp(4))
             })
-            if (Prefs.voice(this)) root.addView(label("Or say \"end call\"", 20f, Color.parseColor("#E9CF9B")))
             root.addView(bigButton("END CALL", Colors.red, 56f, 140).apply {
                 layoutParams = LinearLayout.LayoutParams(-1, 0, 1f).apply { setMargins(0, dp(16), 0, dp(8)) }
                 setOnClickListener { endCall() }
