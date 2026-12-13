@@ -246,6 +246,7 @@ class HomeActivity : Activity() {
 
         content.addView(card("📞", "Phone", "Call someone", Colors.green) { startActivity(Intent(this, VoiceHomeActivity::class.java)) })
         content.addView(card("💬", "Text messages", "Send a text", Colors.blue) { startActivity(Intent(this, TextActivity::class.java)) })
+        content.addView(card("🏦", "Banking", "CIBC", Colors.gold) { Nav.execute(this, Nav.Cmd.BANK, "") })
         content.addView(card("📱", "Social media", "Facebook, Instagram, YouTube, email", Color.parseColor("#7B5FC7")) {
             startActivity(Intent(this, SocialActivity::class.java))
         })

@@ -190,6 +190,10 @@ class TextActivity : Activity() {
     private fun choose(p: Pair<String, String>, spoken: Method?) {
         person = p; choices = emptyList(); tries = 0
         val hasMessenger = Prefs.messengerId(this, p.second).isNotBlank()
+        if (Prefs.isFb(p.second)) {
+            if (hasMessenger) pick(Method.MESSENGER) else { status = "${p.first} has no Messenger name yet. Add it in Settings."; render() }
+            return
+        }
         when {
             spoken == Method.MESSENGER && hasMessenger -> pick(Method.MESSENGER)
             spoken == Method.SMS || !hasMessenger -> pick(Method.SMS)

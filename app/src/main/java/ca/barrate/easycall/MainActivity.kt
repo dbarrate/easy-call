@@ -148,8 +148,9 @@ class MainActivity : Activity() {
         }
         favs.forEach { (name, number) ->
             val auto = Prefs.isAuto(this, number)
-            content.addView(bigButton("📞  $name" + if (auto) "  🔊" else "", Colors.green, 30f, 110).apply {
-                setOnClickListener { placeCall(number) }
+            val fbOnly = Prefs.isFb(number)
+            content.addView(bigButton((if (fbOnly) "💬  $name" else "📞  $name") + if (auto) "  🔊" else "", Colors.green, 30f, 110).apply {
+                setOnClickListener { if (fbOnly) favoriteMenu(name, number) else placeCall(number) }
                 setOnLongClickListener { favoriteMenu(name, number); true }
             })
         }
@@ -422,6 +423,7 @@ class MainActivity : Activity() {
         val num = EditText(this).apply {
             hint = "Phone number"; textSize = 22f; inputType = InputType.TYPE_CLASS_PHONE
         }
+        val fbName = EditText(this).apply { hint = "Messenger name (only if no phone number)"; textSize = 20f }
         val pick = softButton("Pick from phone contacts", 18f, 56).apply {
             setOnClickListener {
                 pendingName = name; pendingNum = num
@@ -434,16 +436,19 @@ class MainActivity : Activity() {
             text = "Answer their calls by itself on speakerphone"
             textSize = 18f
         }
-        box.addView(pick); box.addView(name); box.addView(num); box.addView(auto)
+        box.addView(pick); box.addView(name); box.addView(num); box.addView(fbName); box.addView(auto)
         AlertDialog.Builder(this, R.style.AliDialog)
             .setTitle("Add a person")
             .setView(box)
             .setPositiveButton("Save") { _, _ ->
                 val n = name.text.toString().trim()
-                val p = num.text.toString().trim()
+                var p = num.text.toString().trim()
+                val fb = fbName.text.toString().trim()
+                if (p.isEmpty() && fb.isNotEmpty()) p = "fb:" + n.lowercase()
                 if (n.isNotEmpty() && p.isNotEmpty()) {
                     Prefs.saveFavorites(this, Prefs.favorites(this) + (n to p))
-                    Prefs.setAuto(this, p, auto.isChecked)
+                    if (fb.isNotEmpty()) Prefs.setMessengerId(this, p, fb)
+                    if (!Prefs.isFb(p)) Prefs.setAuto(this, p, auto.isChecked)
                     build()
                 }
             }

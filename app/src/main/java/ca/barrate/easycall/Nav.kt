@@ -6,7 +6,7 @@ import android.widget.Toast
 
 /** What she can say after "Hey Ali", on any screen. */
 object Nav {
-    enum class Cmd { PHONE, TEXT, SOCIAL, FACEBOOK, INSTAGRAM, YOUTUBE, EMAIL, HOME, SETUP }
+    enum class Cmd { PHONE, TEXT, SOCIAL, FACEBOOK, INSTAGRAM, YOUTUBE, EMAIL, BANK, HOME, SETUP }
 
     fun parse(s: String): Cmd? {
         val t = s.lowercase()
@@ -15,6 +15,7 @@ object Nav {
             "facebook" in t && "messenger" !in t -> Cmd.FACEBOOK
             "instagram" in t -> Cmd.INSTAGRAM
             "youtube" in t || "you tube" in t -> Cmd.YOUTUBE
+            "bank" in t || "banking" in t || "cibc" in t -> Cmd.BANK
             "email" in t || "e-mail" in t || "gmail" in t || "mail" in w || "outlook" in t -> Cmd.EMAIL
             "social" in t -> Cmd.SOCIAL
             "setup" in w || "settings" in w || "setting" in w -> Cmd.SETUP
@@ -25,7 +26,7 @@ object Nav {
         }
     }
 
-    private val fillers = setOf("open", "the", "call", "phone", "text", "message", "messages", "messaging", "social", "media", "please", "a", "to", "ring", "dial", "send", "go", "on", "my", "facebook", "instagram", "youtube", "you", "tube", "outlook", "email", "mail", "gmail", "regular", "by", "messenger", "video", "home", "main", "screen", "back", "menu", "setup", "settings", "ali", "hey", "yes")
+    private val fillers = setOf("open", "the", "call", "phone", "text", "message", "messages", "messaging", "social", "media", "please", "a", "to", "ring", "dial", "send", "go", "on", "my", "facebook", "instagram", "youtube", "you", "tube", "bank", "banking", "cibc", "outlook", "email", "mail", "gmail", "regular", "by", "messenger", "video", "home", "main", "screen", "back", "menu", "setup", "settings", "ali", "hey", "yes")
 
     /** The words left after the command words: a person's name, if she said one. */
     fun leftover(said: String) = said.lowercase().split(" ", ",", ".").filter { it.isNotBlank() && it !in fillers }
@@ -46,6 +47,11 @@ object Nav {
             Cmd.INSTAGRAM -> launchApp(listOf("com.instagram.android"), "Instagram")
             Cmd.YOUTUBE -> launchApp(listOf("com.google.android.youtube"), "YouTube")
             Cmd.EMAIL -> launchApp(listOf("com.microsoft.office.outlook", "com.google.android.gm", "com.google.android.gm.lite"), "Email")
+            Cmd.BANK -> {
+                val i = act.packageManager.getLaunchIntentForPackage(Prefs.BANK_PKG)
+                if (i != null) act.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                else Toast.makeText(act, "The CIBC app isn't installed on this phone", Toast.LENGTH_LONG).show()
+            }
             Cmd.HOME -> act.startActivity(Intent(act, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
             Cmd.SETUP -> act.startActivity(Intent(act, MainActivity::class.java))
         }

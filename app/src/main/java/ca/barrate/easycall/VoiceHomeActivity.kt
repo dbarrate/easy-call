@@ -195,6 +195,12 @@ class VoiceHomeActivity : Activity() {
         person = p
         choices = emptyList()
         val hasMessenger = Prefs.messengerId(this, p.second).isNotBlank()
+        if (Prefs.isFb(p.second)) {
+            // Only on Facebook: there is no phone number, so it is always Messenger.
+            if (hasMessenger) go(p, if (spoken == NameMatch.Method.VIDEO) NameMatch.Method.VIDEO else NameMatch.Method.MESSENGER)
+            else { status = "${p.first} has no Messenger name yet. Add it in Settings."; render() }
+            return
+        }
         when {
             spoken != null && (spoken == NameMatch.Method.PHONE || hasMessenger) -> go(p, spoken)
             !hasMessenger -> go(p, NameMatch.Method.PHONE)
@@ -251,8 +257,9 @@ class VoiceHomeActivity : Activity() {
                 if (!on.contains(packageName)) {
                     Toast.makeText(this, "Opening the chat. To start the call by itself, turn on Ali's App in Accessibility (Setup).", Toast.LENGTH_LONG).show()
                 }
-                if (!MessengerLauncher.start(this, id, m == NameMatch.Method.VIDEO, p.second)) {
-                    MessengerLauncher.fallbackCall(this, p.second)
+                val backup = p.second.takeUnless { Prefs.isFb(it) }
+                if (!MessengerLauncher.start(this, id, m == NameMatch.Method.VIDEO, backup)) {
+                    MessengerLauncher.fallbackCall(this, backup)
                 }
             }
         }

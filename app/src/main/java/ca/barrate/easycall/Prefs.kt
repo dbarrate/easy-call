@@ -101,7 +101,16 @@ object Prefs {
     fun setLastUpdateCheck(c: Context, t: Long) = sp(c).edit().putLong("lastUpdateCheck", t).apply()
 
     // ---- Messenger name/ID per person (for voice "Messenger" calls)
-    private fun mkey(n: String) = "mid_" + n.filter { it.isDigit() }.takeLast(10)
+    private fun mkey(n: String): String {
+        val d = n.filter { it.isDigit() }.takeLast(10)
+        return "mid_" + (if (d.isEmpty()) n.lowercase().trim() else d)
+    }
+
+    /** A person who is only on Facebook has no phone number; their "number" is fb:name. */
+    fun isFb(number: String?) = number?.startsWith("fb:") == true
+
+    /** The banking app on her phone (CIBC). */
+    const val BANK_PKG = "com.cibc.android.mobi"
     fun messengerId(c: Context, number: String): String = sp(c).getString(mkey(number), "") ?: ""
     fun setMessengerId(c: Context, number: String, id: String) =
         sp(c).edit().putString(mkey(number), id.trim()).apply()

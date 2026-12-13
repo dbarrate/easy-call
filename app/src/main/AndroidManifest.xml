@@ -27,6 +27,7 @@
         <package android:name="com.google.android.gm" />
         <package android:name="com.microsoft.office.outlook" />
         <package android:name="com.google.android.youtube" />
+        <package android:name="com.cibc.android.mobi" />
         <package android:name="com.google.android.gm.lite" />
     </queries>
 
