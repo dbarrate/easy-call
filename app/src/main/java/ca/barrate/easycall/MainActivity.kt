@@ -541,6 +541,25 @@ class MainActivity : Activity() {
         } else {
             content.addView(label("✅ Messenger call button helper is on", 18f, Colors.green))
         }
+        content.addView(softButton("🔄  Restart phone", 22f, 80).apply {
+            setOnClickListener {
+                if (!clickerEnabled() || MessengerCallClicker.instance == null) {
+                    AlertDialog.Builder(this@MainActivity, R.style.AliDialog)
+                        .setTitle("Turn on the helper first")
+                        .setMessage("Restart uses the Messenger call button helper above. Turn it on, then try again.")
+                        .setPositiveButton("OK", null).show()
+                } else {
+                    AlertDialog.Builder(this@MainActivity, R.style.AliDialog)
+                        .setTitle("Restart the phone?")
+                        .setMessage("The phone's power menu will open. Tap Restart. Calls can't come in until it has started again, and it may ask for her PIN.")
+                        .setPositiveButton("Open power menu") { _, _ ->
+                            SignalLog.dbg(this@MainActivity, "SCREEN", "restart: power menu opened")
+                            MessengerCallClicker.openPowerMenu()
+                        }
+                        .setNegativeButton("Cancel", null).show()
+                }
+            }
+        })
         if (!isHomeApp()) {
             content.addView(bigButton("🏠  Make Ali's App her Home button", Colors.pink, 20f, 80).apply {
                 setOnClickListener {

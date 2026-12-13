@@ -156,4 +156,14 @@ class MessengerCallClicker : AccessibilityService() {
     }
 
     override fun onInterrupt() {}
+
+    override fun onServiceConnected() { super.onServiceConnected(); instance = this }
+    override fun onUnbind(intent: android.content.Intent?): Boolean { if (instance === this) instance = null; return super.onUnbind(intent) }
+
+    companion object {
+        @Volatile var instance: MessengerCallClicker? = null
+
+        /** Opens the phone's own power menu (Power off / Restart). Returns false if the helper isn't on. */
+        fun openPowerMenu(): Boolean = instance?.performGlobalAction(GLOBAL_ACTION_POWER_DIALOG) ?: false
+    }
 }
