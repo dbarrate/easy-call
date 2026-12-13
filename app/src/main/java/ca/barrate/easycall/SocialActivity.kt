@@ -11,7 +11,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 
-/** Big buttons that open Facebook, Instagram and her email. */
+/** Big buttons that open Facebook, Instagram, YouTube and her email (Outlook). */
 class SocialActivity : Activity() {
 
     private lateinit var content: LinearLayout
@@ -29,7 +29,7 @@ class SocialActivity : Activity() {
         scroll.addView(content)
         setContentView(scroll)
         talker = Talker(this)
-        heyAli = HeyAli(this, talker!!, Nav.Cmd.SOCIAL, "Facebook, Instagram, Email, or Home").also {
+        heyAli = HeyAli(this, talker!!, Nav.Cmd.SOCIAL, "Facebook, Instagram, YouTube, Email, or Home").also {
             it.hint = { t, c -> hintView?.text = t; hintView?.setTextColor(c) }
         }
     }
@@ -96,7 +96,8 @@ class SocialActivity : Activity() {
         content.addView(hintView)
         card("👥", "Facebook", Color.parseColor("#3A7BD5"), listOf("com.facebook.katana", "com.facebook.lite"))
         card("📷", "Instagram", Color.parseColor("#D4537E"), listOf("com.instagram.android"))
-        card("✉️", "Email", Color.parseColor("#E08A1E"), listOf("com.google.android.gm", "com.google.android.gm.lite"))
+        card("▶️", "YouTube", Color.parseColor("#E08A1E"), listOf("com.google.android.youtube"))
+        card("✉️", "Email", Color.parseColor("#E08A1E"), listOf("com.microsoft.office.outlook", "com.google.android.gm", "com.google.android.gm.lite"))
         content.addView(softButton("←  Back", 22f, 72).apply { setOnClickListener { finish() } })
     }
 }

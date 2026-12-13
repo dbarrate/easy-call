@@ -6,7 +6,7 @@ import android.widget.Toast
 
 /** What she can say after "Hey Ali", on any screen. */
 object Nav {
-    enum class Cmd { PHONE, TEXT, SOCIAL, FACEBOOK, INSTAGRAM, EMAIL, HOME, SETUP }
+    enum class Cmd { PHONE, TEXT, SOCIAL, FACEBOOK, INSTAGRAM, YOUTUBE, EMAIL, HOME, SETUP }
 
     fun parse(s: String): Cmd? {
         val t = s.lowercase()
@@ -14,7 +14,8 @@ object Nav {
         return when {
             "facebook" in t && "messenger" !in t -> Cmd.FACEBOOK
             "instagram" in t -> Cmd.INSTAGRAM
-            "email" in t || "e-mail" in t || "gmail" in t || "mail" in w -> Cmd.EMAIL
+            "youtube" in t || "you tube" in t -> Cmd.YOUTUBE
+            "email" in t || "e-mail" in t || "gmail" in t || "mail" in w || "outlook" in t -> Cmd.EMAIL
             "social" in t -> Cmd.SOCIAL
             "setup" in w || "settings" in w || "setting" in w -> Cmd.SETUP
             "home" in w || "main" in w || "menu" in w || ("back" in w && "call" !in w) -> Cmd.HOME
@@ -24,7 +25,7 @@ object Nav {
         }
     }
 
-    private val fillers = setOf("open", "the", "call", "phone", "text", "message", "messages", "messaging", "social", "media", "please", "a", "to", "ring", "dial", "send", "go", "on", "my", "facebook", "instagram", "email", "mail", "gmail", "regular", "by", "messenger", "video", "home", "main", "screen", "back", "menu", "setup", "settings", "ali", "hey", "yes")
+    private val fillers = setOf("open", "the", "call", "phone", "text", "message", "messages", "messaging", "social", "media", "please", "a", "to", "ring", "dial", "send", "go", "on", "my", "facebook", "instagram", "youtube", "you", "tube", "outlook", "email", "mail", "gmail", "regular", "by", "messenger", "video", "home", "main", "screen", "back", "menu", "setup", "settings", "ali", "hey", "yes")
 
     /** The words left after the command words: a person's name, if she said one. */
     fun leftover(said: String) = said.lowercase().split(" ", ",", ".").filter { it.isNotBlank() && it !in fillers }
@@ -43,7 +44,8 @@ object Nav {
             Cmd.SOCIAL -> act.startActivity(Intent(act, SocialActivity::class.java))
             Cmd.FACEBOOK -> launchApp(listOf("com.facebook.katana", "com.facebook.lite"), "Facebook")
             Cmd.INSTAGRAM -> launchApp(listOf("com.instagram.android"), "Instagram")
-            Cmd.EMAIL -> launchApp(listOf("com.google.android.gm", "com.google.android.gm.lite"), "Email")
+            Cmd.YOUTUBE -> launchApp(listOf("com.google.android.youtube"), "YouTube")
+            Cmd.EMAIL -> launchApp(listOf("com.microsoft.office.outlook", "com.google.android.gm", "com.google.android.gm.lite"), "Email")
             Cmd.HOME -> act.startActivity(Intent(act, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
             Cmd.SETUP -> act.startActivity(Intent(act, MainActivity::class.java))
         }
