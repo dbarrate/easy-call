@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="t_plum_bg">#2A1730</color>
+    <color name="t_plum_card">#3A2342</color>
+    <color name="t_plum_line">#5A3F63</color>
+    <color name="t_plum_go">#D9B26F</color>
+    <color name="t_plum_ink">#F6EBD9</color>
+    <color name="t_plum_grey">#B9A3BD</color>
+    <color name="t_midnight_bg">#0F1B2D</color>
+    <color name="t_midnight_card">#182A44</color>
+    <color name="t_midnight_line">#2E4468</color>
+    <color name="t_midnight_go">#8EC5FF</color>
+    <color name="t_midnight_ink">#EAF2FF</color>
+    <color name="t_midnight_grey">#9FB0C8</color>
+    <color name="t_forest_bg">#14261C</color>
+    <color name="t_forest_card">#1F3A2A</color>
+    <color name="t_forest_line">#38604A</color>
+    <color name="t_forest_go">#A8D8A0</color>
+    <color name="t_forest_ink">#F2EFDF</color>
+    <color name="t_forest_grey">#A9BFAE</color>
+    <color name="t_rose_bg">#2B1620</color>
+    <color name="t_rose_card">#40222F</color>
+    <color name="t_rose_line">#62394A</color>
+    <color name="t_rose_go">#F2A6B8</color>
+    <color name="t_rose_ink">#FFF0F3</color>
+    <color name="t_rose_grey">#C4A4B0</color>
+    <color name="t_contrast_bg">#000000</color>
+    <color name="t_contrast_card">#1A1A1A</color>
+    <color name="t_contrast_line">#FFD400</color>
+    <color name="t_contrast_go">#FFD400</color>
+    <color name="t_contrast_ink">#FFFFFF</color>
+    <color name="t_contrast_grey">#CFCFCF</color>
+</resources>

@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AliTheme_plum" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/t_plum_bg</item>
+        <item name="android:statusBarColor">@color/t_plum_bg</item>
+        <item name="android:navigationBarColor">@color/t_plum_bg</item>
+        <item name="android:colorBackground">@color/t_plum_bg</item>
+        <item name="android:colorAccent">@color/t_plum_go</item>
+        <item name="android:textColorPrimary">@color/t_plum_ink</item>
+        <item name="android:textColorSecondary">@color/t_plum_grey</item>
+        <item name="android:textColorHint">@color/t_plum_grey</item>
+        <item name="android:colorControlNormal">@color/t_plum_grey</item>
+        <item name="android:colorControlActivated">@color/t_plum_go</item>
+    </style>
+    <style name="AliDialog_plum" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/dialog_bg_plum</item>
+        <item name="android:colorBackground">@color/t_plum_card</item>
+        <item name="android:colorAccent">@color/t_plum_go</item>
+        <item name="android:textColorPrimary">@color/t_plum_ink</item>
+        <item name="android:textColorSecondary">@color/t_plum_grey</item>
+        <item name="android:textColorHint">@color/t_plum_grey</item>
+        <item name="android:textColor">@color/t_plum_ink</item>
+        <item name="android:colorControlNormal">@color/t_plum_grey</item>
+        <item name="android:colorControlActivated">@color/t_plum_go</item>
+    </style>
+    <style name="AliTheme_midnight" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/t_midnight_bg</item>
+        <item name="android:statusBarColor">@color/t_midnight_bg</item>
+        <item name="android:navigationBarColor">@color/t_midnight_bg</item>
+        <item name="android:colorBackground">@color/t_midnight_bg</item>
+        <item name="android:colorAccent">@color/t_midnight_go</item>
+        <item name="android:textColorPrimary">@color/t_midnight_ink</item>
+        <item name="android:textColorSecondary">@color/t_midnight_grey</item>
+        <item name="android:textColorHint">@color/t_midnight_grey</item>
+        <item name="android:colorControlNormal">@color/t_midnight_grey</item>
+        <item name="android:colorControlActivated">@color/t_midnight_go</item>
+    </style>
+    <style name="AliDialog_midnight" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/dialog_bg_midnight</item>
+        <item name="android:colorBackground">@color/t_midnight_card</item>
+        <item name="android:colorAccent">@color/t_midnight_go</item>
+        <item name="android:textColorPrimary">@color/t_midnight_ink</item>
+        <item name="android:textColorSecondary">@color/t_midnight_grey</item>
+        <item name="android:textColorHint">@color/t_midnight_grey</item>
+        <item name="android:textColor">@color/t_midnight_ink</item>
+        <item name="android:colorControlNormal">@color/t_midnight_grey</item>
+        <item name="android:colorControlActivated">@color/t_midnight_go</item>
+    </style>
+    <style name="AliTheme_forest" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/t_forest_bg</item>
+        <item name="android:statusBarColor">@color/t_forest_bg</item>
+        <item name="android:navigationBarColor">@color/t_forest_bg</item>
+        <item name="android:colorBackground">@color/t_forest_bg</item>
+        <item name="android:colorAccent">@color/t_forest_go</item>
+        <item name="android:textColorPrimary">@color/t_forest_ink</item>
+        <item name="android:textColorSecondary">@color/t_forest_grey</item>
+        <item name="android:textColorHint">@color/t_forest_grey</item>
+        <item name="android:colorControlNormal">@color/t_forest_grey</item>
+        <item name="android:colorControlActivated">@color/t_forest_go</item>
+    </style>
+    <style name="AliDialog_forest" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/dialog_bg_forest</item>
+        <item name="android:colorBackground">@color/t_forest_card</item>
+        <item name="android:colorAccent">@color/t_forest_go</item>
+        <item name="android:textColorPrimary">@color/t_forest_ink</item>
+        <item name="android:textColorSecondary">@color/t_forest_grey</item>
+        <item name="android:textColorHint">@color/t_forest_grey</item>
+        <item name="android:textColor">@color/t_forest_ink</item>
+        <item name="android:colorControlNormal">@color/t_forest_grey</item>
+        <item name="android:colorControlActivated">@color/t_forest_go</item>
+    </style>
+    <style name="AliTheme_rose" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/t_rose_bg</item>
+        <item name="android:statusBarColor">@color/t_rose_bg</item>
+        <item name="android:navigationBarColor">@color/t_rose_bg</item>
+        <item name="android:colorBackground">@color/t_rose_bg</item>
+        <item name="android:colorAccent">@color/t_rose_go</item>
+        <item name="android:textColorPrimary">@color/t_rose_ink</item>
+        <item name="android:textColorSecondary">@color/t_rose_grey</item>
+        <item name="android:textColorHint">@color/t_rose_grey</item>
+        <item name="android:colorControlNormal">@color/t_rose_grey</item>
+        <item name="android:colorControlActivated">@color/t_rose_go</item>
+    </style>
+    <style name="AliDialog_rose" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/dialog_bg_rose</item>
+        <item name="android:colorBackground">@color/t_rose_card</item>
+        <item name="android:colorAccent">@color/t_rose_go</item>
+        <item name="android:textColorPrimary">@color/t_rose_ink</item>
+        <item name="android:textColorSecondary">@color/t_rose_grey</item>
+        <item name="android:textColorHint">@color/t_rose_grey</item>
+        <item name="android:textColor">@color/t_rose_ink</item>
+        <item name="android:colorControlNormal">@color/t_rose_grey</item>
+        <item name="android:colorControlActivated">@color/t_rose_go</item>
+    </style>
+    <style name="AliTheme_contrast" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/t_contrast_bg</item>
+        <item name="android:statusBarColor">@color/t_contrast_bg</item>
+        <item name="android:navigationBarColor">@color/t_contrast_bg</item>
+        <item name="android:colorBackground">@color/t_contrast_bg</item>
+        <item name="android:colorAccent">@color/t_contrast_go</item>
+        <item name="android:textColorPrimary">@color/t_contrast_ink</item>
+        <item name="android:textColorSecondary">@color/t_contrast_grey</item>
+        <item name="android:textColorHint">@color/t_contrast_grey</item>
+        <item name="android:colorControlNormal">@color/t_contrast_grey</item>
+        <item name="android:colorControlActivated">@color/t_contrast_go</item>
+    </style>
+    <style name="AliDialog_contrast" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/dialog_bg_contrast</item>
+        <item name="android:colorBackground">@color/t_contrast_card</item>
+        <item name="android:colorAccent">@color/t_contrast_go</item>
+        <item name="android:textColorPrimary">@color/t_contrast_ink</item>
+        <item name="android:textColorSecondary">@color/t_contrast_grey</item>
+        <item name="android:textColorHint">@color/t_contrast_grey</item>
+        <item name="android:textColor">@color/t_contrast_ink</item>
+        <item name="android:colorControlNormal">@color/t_contrast_grey</item>
+        <item name="android:colorControlActivated">@color/t_contrast_go</item>
+    </style>
+</resources>

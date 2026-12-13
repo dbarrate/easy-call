@@ -46,6 +46,7 @@ class TextActivity : Activity() {
     private var levelBar: View? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        setTheme(Themes.activityStyle(this))
         super.onCreate(savedInstanceState)
         scroll = ScrollView(this).apply { setBackgroundColor(Colors.bg) }
         content = LinearLayout(this).apply {

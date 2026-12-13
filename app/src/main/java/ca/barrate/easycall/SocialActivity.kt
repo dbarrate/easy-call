@@ -20,6 +20,7 @@ class SocialActivity : Activity() {
     private var hintView: TextView? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        setTheme(Themes.activityStyle(this))
         super.onCreate(savedInstanceState)
         val scroll = ScrollView(this).apply { setBackgroundColor(Colors.bg) }
         content = LinearLayout(this).apply {

@@ -36,6 +36,7 @@ class HomeActivity : Activity() {
     private fun clock() = java.text.SimpleDateFormat("h:mm a", java.util.Locale.getDefault()).format(java.util.Date())
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        setTheme(Themes.activityStyle(this))
         super.onCreate(savedInstanceState)
         val scroll = ScrollView(this).apply { setBackgroundColor(Colors.bg) }
         content = LinearLayout(this).apply {

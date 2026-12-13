@@ -61,17 +61,17 @@ fun Context.label(text: String, sizeSp: Float, color: Int = Colors.ink, bold: Bo
 
 /** Plum and gold, nothing else. "green" is gold, "red" is rose, "blue" is orchid, "pink" is gold. */
 object Colors {
-    val green = Color.parseColor("#D9B26F")   // "go" actions: gold
-    val red = Color.parseColor("#D9607A")     // stop actions: rose
-    val blue = Color.parseColor("#B98FC4")    // quiet extras: orchid
-    val grey = Color.parseColor("#B9A3BD")
-    val pink = Color.parseColor("#D9B26F")
-    val gold = pink
-    val ink = Color.parseColor("#F6EBD9")
-    val bg = Color.parseColor("#2A1730")
-    val bgListening = Color.parseColor("#4B1D2F")
-    val card = Color.parseColor("#3A2342")
-    val cardLine = Color.parseColor("#5A3F63")
+    val green get() = Themes.cur.go          // "go" actions
+    val red get() = Themes.cur.stop          // stop actions
+    val blue get() = Themes.cur.extra        // quiet extras
+    val grey get() = Themes.cur.grey
+    val pink get() = Themes.cur.go
+    val gold get() = Themes.cur.go
+    val ink get() = Themes.cur.ink
+    val bg get() = Themes.cur.bg
+    val bgListening get() = Themes.cur.bgListening
+    val card get() = Themes.cur.card
+    val cardLine get() = Themes.cur.line
 
     fun isLight(c: Int): Boolean =
         (0.299 * Color.red(c) + 0.587 * Color.green(c) + 0.114 * Color.blue(c)) / 255 > 0.6
@@ -84,7 +84,7 @@ fun Context.versionLabel(): TextView {
 
 /** "Do you want to call Daniel?" so an accidental tap never starts a call. */
 fun android.app.Activity.confirmCall(what: String, onYes: () -> Unit) {
-    val d = android.app.AlertDialog.Builder(this, R.style.AliDialog)
+    val d = android.app.AlertDialog.Builder(this, Themes.dialogStyle(this))
         .setTitle(what)
         .setPositiveButton("Yes, call") { _, _ -> onYes() }
         .setNegativeButton("No", null)

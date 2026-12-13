@@ -46,6 +46,7 @@ class MainActivity : Activity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        setTheme(Themes.activityStyle(this))
         super.onCreate(savedInstanceState)
         SignalWatcher.start(this)
         val scroll = ScrollView(this).apply { setBackgroundColor(Colors.bg) }
@@ -270,7 +271,7 @@ class MainActivity : Activity() {
             setOnClickListener {
                 val favs = Prefs.favorites(this@MainActivity)
                 val names = (favs.map { it.first } + "None (hide the help button)").toTypedArray()
-                android.app.AlertDialog.Builder(this@MainActivity, R.style.AliDialog).setTitle("Who should the help button call?")
+                android.app.AlertDialog.Builder(this@MainActivity, Themes.dialogStyle(this@MainActivity)).setTitle("Who should the help button call?")
                     .setItems(names) { _, i ->
                         Prefs.setHelp(this@MainActivity, if (i < favs.size) favs[i] else null)
                         build()
@@ -287,7 +288,7 @@ class MainActivity : Activity() {
                     setTextIsSelectable(true)
                 }
                 val sv = ScrollView(this@MainActivity).apply { addView(tv); post { fullScroll(android.view.View.FOCUS_DOWN) } }
-                android.app.AlertDialog.Builder(this@MainActivity, R.style.AliDialog).setTitle("Activity log: signal, calls, voice")
+                android.app.AlertDialog.Builder(this@MainActivity, Themes.dialogStyle(this@MainActivity)).setTitle("Activity log: signal, calls, voice")
                     .setView(sv)
                     .setPositiveButton("Close", null)
                     .setNeutralButton("Copy") { _, _ ->
@@ -312,7 +313,7 @@ class MainActivity : Activity() {
         getSharedPreferences("report", MODE_PRIVATE).getString("helper", null)?.let { r ->
             content.addView(softButton("Show what the Messenger helper saw", 18f, 64).apply {
                 setOnClickListener {
-                    android.app.AlertDialog.Builder(this@MainActivity, R.style.AliDialog).setTitle("Messenger helper report")
+                    android.app.AlertDialog.Builder(this@MainActivity, Themes.dialogStyle(this@MainActivity)).setTitle("Messenger helper report")
                         .setMessage(r).setPositiveButton("OK", null).show()
                 }
             })
@@ -339,7 +340,7 @@ class MainActivity : Activity() {
                 val name = EditText(this@MainActivity).apply { hint = "Name exactly as Messenger shows it"; textSize = 22f }
                 val box = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(10), dp(20), 0) }
                 box.addView(name)
-                AlertDialog.Builder(this@MainActivity, R.style.AliDialog).setTitle("Messenger name").setView(box)
+                AlertDialog.Builder(this@MainActivity, Themes.dialogStyle(this@MainActivity)).setTitle("Messenger name").setView(box)
                     .setPositiveButton("Save") { _, _ ->
                         val n = name.text.toString().trim()
                         if (n.isNotEmpty()) { Prefs.saveAutoNames(this@MainActivity, Prefs.autoNames(this@MainActivity) + n); build() }
@@ -438,7 +439,7 @@ class MainActivity : Activity() {
             textSize = 18f
         }
         box.addView(pick); box.addView(name); box.addView(num); box.addView(fbName); box.addView(auto)
-        AlertDialog.Builder(this, R.style.AliDialog)
+        AlertDialog.Builder(this, Themes.dialogStyle(this))
             .setTitle("Add a person")
             .setView(box)
             .setPositiveButton("Save") { _, _ ->
@@ -465,7 +466,7 @@ class MainActivity : Activity() {
             if (mid.isBlank()) "Set $name's Messenger name (for voice calls)" else "Messenger name: $mid (tap to change)",
             "Remove $name",
         )
-        AlertDialog.Builder(this, R.style.AliDialog).setTitle(name).setItems(items) { _, which ->
+        AlertDialog.Builder(this, Themes.dialogStyle(this)).setTitle(name).setItems(items) { _, which ->
             when (which) {
                 0 -> { Prefs.setAuto(this, number, !on); build() }
                 1 -> messengerIdDialog(name, number)
@@ -480,7 +481,7 @@ class MainActivity : Activity() {
         }
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(10), dp(20), 0) }
         box.addView(num)
-        AlertDialog.Builder(this, R.style.AliDialog).setTitle("Add buzzer number").setView(box)
+        AlertDialog.Builder(this, Themes.dialogStyle(this)).setTitle("Add buzzer number").setView(box)
             .setPositiveButton("Save") { _, _ ->
                 val n = num.text.toString().trim()
                 if (n.isNotEmpty()) { Prefs.saveBuzzNumbers(this, Prefs.buzzNumbers(this) + n); build() }
@@ -493,7 +494,7 @@ class MainActivity : Activity() {
         }
         val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(10), dp(20), 0) }
         box.addView(d)
-        AlertDialog.Builder(this, R.style.AliDialog).setTitle("Key to press").setView(box)
+        AlertDialog.Builder(this, Themes.dialogStyle(this)).setTitle("Key to press").setView(box)
             .setPositiveButton("Save") { _, _ ->
                 val k = d.text.toString().trim().take(1)
                 if (k.isNotEmpty() && k[0] in "0123456789*#") { Prefs.setBuzzDigit(this, k); build() }
@@ -507,7 +508,7 @@ class MainActivity : Activity() {
         }
         box.addView(id)
         box.addView(label("Find it in their Facebook profile link: facebook.com/THIS-PART", 16f, Colors.grey))
-        AlertDialog.Builder(this, R.style.AliDialog).setTitle("$name on Messenger").setView(box)
+        AlertDialog.Builder(this, Themes.dialogStyle(this)).setTitle("$name on Messenger").setView(box)
             .setPositiveButton("Save") { _, _ -> Prefs.setMessengerId(this, number, id.text.toString()); build() }
             .setNegativeButton("Cancel", null).show()
     }
@@ -541,15 +542,22 @@ class MainActivity : Activity() {
         } else {
             content.addView(label("✅ Messenger call button helper is on", 18f, Colors.green))
         }
+        content.addView(label("🎨 Look of the app", 20f, Colors.grey).apply { setPadding(0, dp(16), 0, dp(4)) })
+        Themes.all.forEach { th ->
+            val on = th.id == Themes.cur.id
+            content.addView(softButton((if (on) "✓  " else "") + th.label, 20f, 64).apply {
+                setOnClickListener { Themes.set(this@MainActivity, th.id); recreate() }
+            })
+        }
         content.addView(softButton("🔄  Restart phone", 22f, 80).apply {
             setOnClickListener {
                 if (!clickerEnabled() || MessengerCallClicker.instance == null) {
-                    AlertDialog.Builder(this@MainActivity, R.style.AliDialog)
+                    AlertDialog.Builder(this@MainActivity, Themes.dialogStyle(this@MainActivity))
                         .setTitle("Turn on the helper first")
                         .setMessage("Restart uses the Messenger call button helper above. Turn it on, then try again.")
                         .setPositiveButton("OK", null).show()
                 } else {
-                    AlertDialog.Builder(this@MainActivity, R.style.AliDialog)
+                    AlertDialog.Builder(this@MainActivity, Themes.dialogStyle(this@MainActivity))
                         .setTitle("Restart the phone?")
                         .setMessage("The phone's power menu will open. Tap Restart. Calls can't come in until it has started again, and it may ask for her PIN.")
                         .setPositiveButton("Open power menu") { _, _ ->
@@ -576,7 +584,7 @@ class MainActivity : Activity() {
     }
 
     private fun confirmUpdate(info: Updater.Info) {
-        AlertDialog.Builder(this, R.style.AliDialog)
+        AlertDialog.Builder(this, Themes.dialogStyle(this))
             .setTitle("Update Ali's App?")
             .setMessage("A newer version is ready. It will download, then Android asks you to tap Install. Your people and settings are kept.")
             .setPositiveButton("Update") { _, _ ->
@@ -594,7 +602,7 @@ class MainActivity : Activity() {
     }
 
     private fun confirmDelete(name: String, number: String) {
-        AlertDialog.Builder(this, R.style.AliDialog)
+        AlertDialog.Builder(this, Themes.dialogStyle(this))
             .setTitle("Remove $name?")
             .setPositiveButton("Remove") { _, _ ->
                 Prefs.saveFavorites(this, Prefs.favorites(this).filterNot { it.first == name && it.second == number })
