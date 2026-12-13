@@ -41,7 +41,8 @@ object Nav {
         }
         when (cmd) {
             Cmd.PHONE -> act.startActivity(Intent(act, VoiceHomeActivity::class.java).apply { who?.let { putExtra("who", it) } })
-            Cmd.TEXT -> act.startActivity(Intent(act, TextActivity::class.java).apply { who?.let { putExtra("who", it) } })
+            Cmd.TEXT -> if (who == null) act.startActivity(Intent(act, MessagesActivity::class.java))
+                else act.startActivity(Intent(act, TextActivity::class.java).putExtra("who", who))
             Cmd.SOCIAL -> act.startActivity(Intent(act, SocialActivity::class.java))
             Cmd.FACEBOOK -> launchApp(listOf("com.facebook.katana", "com.facebook.lite"), "Facebook")
             Cmd.INSTAGRAM -> launchApp(listOf("com.instagram.android"), "Instagram")

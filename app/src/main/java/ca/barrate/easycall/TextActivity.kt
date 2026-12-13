@@ -248,15 +248,11 @@ class TextActivity : Activity() {
             requestPermissions(arrayOf(Manifest.permission.SEND_SMS), 12)
             return
         }
-        try {
-            val sms = getSystemService(SmsManager::class.java)
-            val number = p.second.filter { it.isDigit() || it == '+' }
-            sms.sendMultipartTextMessage(number, null, sms.divideMessage(message), null, null)
+        if (Sms.send(this, p.second, message)) {
             status = "✅ Sent to ${p.first}"
             talker?.say("Message sent.") { }
-        } catch (e: Exception) {
+        } else {
             status = "Couldn't send the text"
-            error = e.javaClass.simpleName
         }
         person = null; method = null; message = ""; step = "who"
         render()
