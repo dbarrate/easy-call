@@ -151,7 +151,7 @@ class MainActivity : Activity() {
             val auto = Prefs.isAuto(this, number)
             val fbOnly = Prefs.isFb(number)
             content.addView(bigButton((if (fbOnly) "💬  $name" else "📞  $name") + if (auto) "  🔊" else "", Colors.green, 30f, 110).apply {
-                setOnClickListener { if (fbOnly) favoriteMenu(name, number) else placeCall(number) }
+                setOnClickListener { if (fbOnly) favoriteMenu(name, number) else confirmCall("Call $name?") { placeCall(number) } }
                 setOnLongClickListener { favoriteMenu(name, number); true }
             })
         }
@@ -377,7 +377,7 @@ class MainActivity : Activity() {
         })
         actions.addView(bigButton("CALL", Colors.green, 30f, 90).apply {
             layoutParams = LinearLayout.LayoutParams(0, dp(90), 2f).apply { setMargins(dp(4), dp(4), dp(4), dp(4)) }
-            setOnClickListener { if (dialed.isNotEmpty()) placeCall(dialed) }
+            setOnClickListener { if (dialed.isNotEmpty()) confirmCall("Call $dialed?") { placeCall(dialed) } }
         })
         content.addView(actions)
     }

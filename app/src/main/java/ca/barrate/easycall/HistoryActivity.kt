@@ -90,7 +90,7 @@ class HistoryActivity : Activity() {
                     content.addView((if (color == Colors.red) bigButton("$arrow  $name\n$what · $whenText", color, 20f, 84) else softButton("$arrow  $name\n$what · $whenText", 20f, 84)).apply {
                         gravity = Gravity.START or Gravity.CENTER_VERTICAL
                         setPadding(dp(20), 0, dp(12), 0)
-                        if (number.isNotBlank()) setOnClickListener { call(number) }
+                        if (number.isNotBlank()) setOnClickListener { confirmCall("Call $name?") { call(number) } }
                     })
                 }
             }

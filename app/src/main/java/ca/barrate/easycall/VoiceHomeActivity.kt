@@ -421,7 +421,7 @@ class VoiceHomeActivity : Activity() {
                 })
                 if (m.number.isNotBlank()) {
                     content.addView(bigButton("Call back ${m.name}", Colors.green, 26f, 100).apply {
-                        setOnClickListener { Missed.remove(this@VoiceHomeActivity, m.number); stopAll(); placePhoneCall(m.number); render() }
+                        setOnClickListener { confirmCall("Call back ${m.name}?") { Missed.remove(this@VoiceHomeActivity, m.number); stopAll(); placePhoneCall(m.number); render() } }
                     })
                 }
             }
@@ -447,7 +447,7 @@ class VoiceHomeActivity : Activity() {
         val help = Prefs.help(this)
         if (help != null && person == null) {
             content.addView(bigButton("🆘  Call ${help.first} for help", Colors.red, 26f, 110).apply {
-                setOnClickListener { stopAll(); placePhoneCall(help.second) }
+                setOnClickListener { confirmCall("Call ${help.first} for help?") { stopAll(); placePhoneCall(help.second) } }
             })
         }
 
@@ -456,14 +456,14 @@ class VoiceHomeActivity : Activity() {
         if (p != null) {
             content.addView(label(p.first, 34f, Colors.ink, bold = true).apply { setPadding(0, dp(12), 0, dp(4)) })
             content.addView(bigButton("📞  Phone", Colors.green, 28f, 100).apply {
-                setOnClickListener { go(p, NameMatch.Method.PHONE) }
+                setOnClickListener { confirmCall("Call ${p.first}?") { go(p, NameMatch.Method.PHONE) } }
             })
             if (Prefs.messengerId(this, p.second).isNotBlank()) {
                 content.addView(softButton("💬  Messenger", 28f, 100).apply {
-                    setOnClickListener { go(p, NameMatch.Method.MESSENGER) }
+                    setOnClickListener { confirmCall("Call ${p.first} on Messenger?") { go(p, NameMatch.Method.MESSENGER) } }
                 })
                 content.addView(softButton("🎥  Video Messenger", 28f, 100).apply {
-                    setOnClickListener { go(p, NameMatch.Method.VIDEO) }
+                    setOnClickListener { confirmCall("Video call ${p.first} on Messenger?") { go(p, NameMatch.Method.VIDEO) } }
                 })
             }
             content.addView(softButton("Cancel", 22f, 64).apply {
@@ -473,7 +473,11 @@ class VoiceHomeActivity : Activity() {
             val list = if (choices.isNotEmpty()) choices else people
             list.forEach { person0 ->
                 content.addView(bigButton(person0.first, Colors.green, 30f, 100).apply {
-                    setOnClickListener { stopAll(); choose(person0, null) }
+                    setOnClickListener {
+                        if (Prefs.messengerId(this@VoiceHomeActivity, person0.second).isBlank() && !Prefs.isFb(person0.second))
+                            confirmCall("Call ${person0.first}?") { stopAll(); choose(person0, null) }
+                        else { stopAll(); choose(person0, null) }
+                    }
                 })
             }
             if (people.isEmpty()) {

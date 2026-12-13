@@ -81,3 +81,16 @@ fun Context.versionLabel(): TextView {
     val v = try { packageManager.getPackageInfo(packageName, 0).versionName } catch (_: Exception) { "?" }
     return label("Version $v", 16f, Colors.grey).apply { setPadding(0, dp(16), 0, dp(8)) }
 }
+
+/** "Do you want to call Daniel?" so an accidental tap never starts a call. */
+fun android.app.Activity.confirmCall(what: String, onYes: () -> Unit) {
+    val d = android.app.AlertDialog.Builder(this, R.style.AliDialog)
+        .setTitle(what)
+        .setPositiveButton("Yes, call") { _, _ -> onYes() }
+        .setNegativeButton("No", null)
+        .create()
+    d.show()
+    d.getButton(android.app.AlertDialog.BUTTON_POSITIVE)?.textSize = 24f
+    d.getButton(android.app.AlertDialog.BUTTON_NEGATIVE)?.textSize = 24f
+    d.findViewById<android.widget.TextView>(android.R.id.title)?.textSize = 28f
+}
