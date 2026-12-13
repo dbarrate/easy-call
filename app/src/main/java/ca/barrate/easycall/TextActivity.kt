@@ -283,10 +283,8 @@ class TextActivity : Activity() {
             content.addView(label("“$message”", 24f, Colors.ink).apply { setPadding(0, dp(4), 0, dp(12)) })
         }
 
-        content.addView(bigButton(
-            if (listening) "🎤  LISTENING… (tap to restart)" else "🎤  Tap, then say who to text",
-            if (listening) Colors.red else Colors.green, 24f, 110
-        ).apply { setOnClickListener { startOver() } })
+        if (!listening) content.addView(bigButton("🎤  Tap, then say who to text", Colors.green, 24f, 110)
+            .apply { setOnClickListener { startOver() } })
 
         val p = person
         when {
