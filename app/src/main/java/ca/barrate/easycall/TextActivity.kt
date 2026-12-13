@@ -173,7 +173,7 @@ class TextActivity : Activity() {
         val spoken = methodFrom(h)
         when {
             found.size == 1 -> choose(found[0], spoken)
-            found.size > 1 -> { choices = found; status = "Which one? Tap a name."; render() }
+            found.size > 1 -> { choices = found; status = "Which one? Tap a name."; render(); heyAli?.start() }
             else -> { error = "I didn't know that name."; failed() }
         }
     }
@@ -191,7 +191,7 @@ class TextActivity : Activity() {
         person = p; choices = emptyList(); tries = 0
         val hasMessenger = Prefs.messengerId(this, p.second).isNotBlank()
         if (Prefs.isFb(p.second)) {
-            if (hasMessenger) pick(Method.MESSENGER) else { status = "${p.first} has no Messenger name yet. Add it in Settings."; render() }
+            if (hasMessenger) pick(Method.MESSENGER) else { status = "${p.first} has no Messenger name yet. Add it in Settings."; render(); heyAli?.start() }
             return
         }
         when {
@@ -237,7 +237,7 @@ class TextActivity : Activity() {
             status = "Sending on Messenger…"
             render()
             if (!MessengerLauncher.start(this, Prefs.messengerId(this, p.second), false, null, message)) {
-                status = "Couldn't open Messenger"; render()
+                status = "Couldn't open Messenger"; render(); heyAli?.start()
             } else {
                 Toast.makeText(this, "Opening Messenger to send", Toast.LENGTH_LONG).show()
                 person = null; method = null; message = ""; step = "who"
@@ -260,6 +260,7 @@ class TextActivity : Activity() {
         }
         person = null; method = null; message = ""; step = "who"
         render()
+        heyAli?.start()
     }
 
     // ------------------------------------------------------------ screen

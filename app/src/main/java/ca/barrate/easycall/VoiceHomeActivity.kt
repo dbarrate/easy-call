@@ -185,6 +185,7 @@ class VoiceHomeActivity : Activity() {
                 choices = found
                 status = "I found " + found.joinToString(" and ") { it.first } + ". Tap one."
                 render()
+                heyAli?.start()
                 talker?.say(status) { }
             }
             else -> choose(found[0], NameMatch.method(heard))
@@ -198,7 +199,7 @@ class VoiceHomeActivity : Activity() {
         if (Prefs.isFb(p.second)) {
             // Only on Facebook: there is no phone number, so it is always Messenger.
             if (hasMessenger) go(p, if (spoken == NameMatch.Method.VIDEO) NameMatch.Method.VIDEO else NameMatch.Method.MESSENGER)
-            else { status = "${p.first} has no Messenger name yet. Add it in Settings."; render() }
+            else { status = "${p.first} has no Messenger name yet. Add it in Settings."; render(); heyAli?.start() }
             return
         }
         when {
