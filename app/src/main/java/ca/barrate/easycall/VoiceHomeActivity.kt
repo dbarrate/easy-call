@@ -166,7 +166,7 @@ class VoiceHomeActivity : Activity() {
         tries++
         if (!active) return
         if (tries >= 2) {
-            status = "Tap a name, or tap the microphone"
+            status = "Tap a name, or say Hey Ali"
             render()
             heyAli?.start()
         } else {
@@ -441,8 +441,6 @@ class VoiceHomeActivity : Activity() {
             if (heardText.isNotEmpty()) content.addView(label("I heard: $heardText", 20f, Colors.grey))
             if (errorText.isNotEmpty()) content.addView(label(errorText, 20f, Color.parseColor("#FFB366"), bold = true))
         }
-        if (!listening) content.addView(bigButton("🎤  Tap, then say who to call", Colors.green, 26f, 130)
-            .apply { setOnClickListener { askWho() } })
 
         val help = Prefs.help(this)
         if (help != null && person == null) {

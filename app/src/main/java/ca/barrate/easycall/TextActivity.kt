@@ -155,7 +155,7 @@ class TextActivity : Activity() {
     private fun failed() {
         tries++
         if (!active) return
-        if (tries >= 2) { status = "Tap a button below, or tap the microphone"; render(); heyAli?.start(); return }
+        if (tries >= 2) { status = "Tap a button below, or say Hey Ali"; render(); heyAli?.start(); return }
         when (step) {
             "who" -> ask("Sorry, I didn't catch that. Who do you want to text?", ::handleWho)
             "method" -> ask("Sorry. Text message or Messenger?", ::handleMethod)
@@ -283,8 +283,6 @@ class TextActivity : Activity() {
             content.addView(label("“$message”", 24f, Colors.ink).apply { setPadding(0, dp(4), 0, dp(12)) })
         }
 
-        if (!listening) content.addView(bigButton("🎤  Tap, then say who to text", Colors.green, 24f, 110)
-            .apply { setOnClickListener { startOver() } })
 
         val p = person
         when {
