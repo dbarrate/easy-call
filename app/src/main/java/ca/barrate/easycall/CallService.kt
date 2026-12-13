@@ -48,12 +48,16 @@ class CallService : InCallService() {
     /** Door buzzer: once connected, wait 10 seconds (so she can talk), then press the digit. */
     private fun runBuzzer(call: Call) {
         val digit = Prefs.buzzDigit(this).firstOrNull() ?: '9'
-        handler.postDelayed({
+        SignalLog.call(this, "buzzer: connected, will press $digit in 10 seconds")
+        fun press(label: String) {
             if (call.state == Call.STATE_ACTIVE) {
+                SignalLog.call(this, "buzzer: pressing $digit ($label)")
                 call.playDtmfTone(digit)
-                handler.postDelayed({ call.stopDtmfTone() }, 400)
-            }
-        }, 10000)
+                handler.postDelayed({ call.stopDtmfTone() }, 1000)
+            } else SignalLog.call(this, "buzzer: call not active at $label, skipped")
+        }
+        handler.postDelayed({ press("first") }, 10000)
+        handler.postDelayed({ press("second") }, 14000)
     }
 
     private fun wantsSpeaker(call: Call) = call in autoCalls || Prefs.speaker(this)
@@ -104,6 +108,7 @@ class CallService : InCallService() {
             startRinging()
             showIncoming()
             val buzzer = Prefs.isBuzzer(this, number)
+            SignalLog.call(this, "incoming number=$number buzzerMatch=$buzzer autoAnswerMatch=${Prefs.isAuto(this, number)} buzzerList=${Prefs.buzzNumbers(this)}")
             if (buzzer) buzzerCalls.add(call)
             if (buzzer || Prefs.isAuto(this, number)) {
                 autoCalls.add(call)
