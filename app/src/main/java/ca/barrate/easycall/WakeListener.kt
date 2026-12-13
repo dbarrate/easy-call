@@ -19,7 +19,7 @@ class WakeListener(private val ctx: Context, private val onWake: (rest: String) 
     private var running = false
     private var fired = false
 
-    private val wake = Regex("\\b(hey|hi|hay|okay|ok|hello|yo)[ ,.]+(ali|allie|ally|alley|alli|aly|ollie|ellie|alice)\\b[ ,.]*")
+    private val wake = Regex("^(?:(?:um|uh|so|well|oh)[ ,.]+)?(hey|hi|okay|ok)[ ,.]+(ali|allie|ally|alli|aly)\\b[ ,.]*")
 
     fun available() = SpeechRecognizer.isRecognitionAvailable(ctx)
 
@@ -79,9 +79,10 @@ class WakeListener(private val ctx: Context, private val onWake: (rest: String) 
         if (!running || fired) return
         val heard = b?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION) ?: return
         for (h in heard) {
-            val t = h.lowercase()
+            val t = h.lowercase().trim()
             val m = wake.find(t) ?: continue
             fired = true
+            SignalLog.dbg(ctx, "HEYALI", "wake matched in: '$t'")
             val rest = t.substring(m.range.last + 1).trim()
             stop()
             onWake(rest)
