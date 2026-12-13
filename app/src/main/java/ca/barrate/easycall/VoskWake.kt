@@ -30,7 +30,9 @@ class VoskWake(private val ctx: Context, private val onWake: () -> Unit) {
             try {
                 val model = loadModel() ?: run { SignalLog.dbg(ctx, "VOSK", "no model, can't start"); running = false; return@Thread }
                 SignalLog.dbg(ctx, "VOSK", "listening for Hey Ali")
-                val rec = Recognizer(model, 16000.0f, "[\"hey ali\", \"hi ali\", \"okay ali\", \"hello ali\", \"[unk]\"]")
+                // Sound-alikes and noise words are in the list on purpose, so a grunt or a cough has somewhere else to land.
+                val rec = Recognizer(model, 16000.0f, "[\"hey ali\", \"hi ali\", \"okay ali\", \"hello ali\", \"hey\", \"hi\", \"okay\", \"hello\", \"ali\", \"all\", \"alley\", \"alice\", \"i\", \"a\", \"uh\", \"um\", \"huh\", \"hmm\", \"oh\", \"[unk]\"]")
+                rec.setWords(true)
                 main.post {
                     if (!running) { rec.close(); return@post }
                     try {
@@ -65,18 +67,33 @@ class VoskWake(private val ctx: Context, private val onWake: () -> Unit) {
         return Model(d.absolutePath).also { cached = it }
     }
 
+    /** Only a finished phrase counts, and only when every word is clearly heard and long enough to be real speech. */
     private fun check(json: String?, key: String) {
-        if (!running || fired || json == null) return
-        val text = try { JSONObject(json).optString(key) } catch (_: Exception) { "" }
-        if (phrases.containsMatchIn(text)) {
-            fired = true
-            SignalLog.dbg(ctx, "VOSK", "heard wake phrase: '$text'")
-            main.post { stop(); onWake() }
+        if (!running || fired || json == null || key != "text") return
+        val o = try { JSONObject(json) } catch (_: Exception) { return }
+        val text = o.optString("text")
+        if (!phrases.containsMatchIn(text)) return
+        val words = o.optJSONArray("result")
+        var ok = words != null && words.length() == 2
+        var detail = text
+        if (words != null) {
+            detail = (0 until words.length()).joinToString(" ") {
+                val w = words.getJSONObject(it)
+                "${w.optString("word")}(${"%.2f".format(w.optDouble("conf"))},${"%.2f".format(w.optDouble("end") - w.optDouble("start"))}s)"
+            }
+            for (i in 0 until words.length()) {
+                val w = words.getJSONObject(i)
+                if (w.optDouble("conf") < 0.8 || w.optDouble("end") - w.optDouble("start") < 0.12) ok = false
+            }
         }
+        if (!ok) { SignalLog.dbg(ctx, "VOSK", "ignored (not clear enough): $detail"); return }
+        fired = true
+        SignalLog.dbg(ctx, "VOSK", "heard wake phrase: $detail")
+        main.post { stop(); onWake() }
     }
 
     private val listener = object : RecognitionListener {
-        override fun onPartialResult(hypothesis: String?) = check(hypothesis, "partial")
+        override fun onPartialResult(hypothesis: String?) {}
         override fun onResult(hypothesis: String?) = check(hypothesis, "text")
         override fun onFinalResult(hypothesis: String?) = check(hypothesis, "text")
         override fun onError(exception: Exception?) {
