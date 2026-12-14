@@ -28,6 +28,7 @@ import android.telephony.TelephonyManager
 class SignalWatcher : Service() {
 
     private val handler = Handler(Looper.getMainLooper())
+    private val upHandler = Handler(Looper.getMainLooper())
     private var talker: Talker? = null
     private var alarm: Ringtone? = null
     private var lost = false
@@ -127,6 +128,10 @@ class SignalWatcher : Service() {
         }
         try { getSystemService(android.net.ConnectivityManager::class.java).registerDefaultNetworkCallback(netCallback) } catch (_: Exception) { }
         SignalLog.add(this, "watcher started")
+        upHandler.removeCallbacksAndMessages(null)
+        upHandler.postDelayed(object : Runnable {
+            override fun run() { try { Updater.autoTick(this@SignalWatcher) } catch (_: Exception) { }; upHandler.postDelayed(this, 30 * 60_000L) }
+        }, 60_000L)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
@@ -200,6 +205,7 @@ class SignalWatcher : Service() {
         try { getSystemService(TelephonyManager::class.java).listen(listener, PhoneStateListener.LISTEN_NONE) } catch (_: Exception) { }
         try { getSystemService(android.net.ConnectivityManager::class.java).unregisterNetworkCallback(netCallback) } catch (_: Exception) { }
         handler.removeCallbacksAndMessages(null)
+        upHandler.removeCallbacksAndMessages(null)
         stopAlarm()
         talker?.shutdown()
         super.onDestroy()

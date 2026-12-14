@@ -558,6 +558,18 @@ class MainActivity : Activity() {
                 }
             }
         })
+        content.addView(android.widget.Switch(this).apply {
+            text = "Update by itself at night"
+            textSize = 20f
+            setTextColor(Colors.ink)
+            isChecked = Prefs.autoUpdate(this@MainActivity)
+            setPadding(0, dp(12), 0, dp(12))
+            setOnCheckedChangeListener { _, on ->
+                Prefs.setAutoUpdate(this@MainActivity, on)
+                if (on && !packageManager.canRequestPackageInstalls()) Updater.allowedToInstall(this@MainActivity)
+            }
+        })
+        content.addView(label("Between 1 and 5 in the morning, with the screen off and no call. It asks for no taps if Android allows it.", 16f, Colors.grey))
         content.addView(softButton("🧩  Choose her apps", 22f, 72).apply {
             setOnClickListener {
                 val all = Apps.candidates(this@MainActivity).filter { it.pkg != Apps.FACTOR }

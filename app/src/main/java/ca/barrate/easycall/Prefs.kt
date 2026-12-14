@@ -97,6 +97,10 @@ object Prefs {
     fun autoVideo(c: Context) = sp(c).getBoolean("autoVideo", false)
     fun setAutoVideo(c: Context, v: Boolean) = sp(c).edit().putBoolean("autoVideo", v).apply()
 
+    fun autoUpdate(c: Context) = sp(c).getBoolean("autoUpdate", true)
+    fun setAutoUpdate(c: Context, v: Boolean) = sp(c).edit().putBoolean("autoUpdate", v).apply()
+    fun lastAutoCheck(c: Context) = sp(c).getLong("lastAutoCheck", 0L)
+    fun setLastAutoCheck(c: Context, t: Long) = sp(c).edit().putLong("lastAutoCheck", t).apply()
     fun lastUpdateCheck(c: Context) = sp(c).getLong("lastUpdateCheck", 0L)
     fun setLastUpdateCheck(c: Context, t: Long) = sp(c).edit().putLong("lastUpdateCheck", t).apply()
 

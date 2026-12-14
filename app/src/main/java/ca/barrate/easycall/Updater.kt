@@ -64,7 +64,7 @@ object Updater {
     }
 
     /** Downloads the APK and hands it to Android's installer (one confirm tap). */
-    fun install(ctx: Context, info: Info, done: (String?) -> Unit) {
+    fun install(ctx: Context, info: Info, quiet: Boolean = false, done: (String?) -> Unit) {
         val app = ctx.applicationContext
         Thread {
             var err: String? = null
@@ -73,16 +73,16 @@ object Updater {
                 c.connectTimeout = 15000
                 c.readTimeout = 30000
                 val installer = app.packageManager.packageInstaller
-                val id = installer.createSession(
-                    PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
-                )
+                val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
+                if (quiet && android.os.Build.VERSION.SDK_INT >= 31) params.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
+                val id = installer.createSession(params)
                 installer.openSession(id).use { s ->
                     s.openWrite("EasyCall.apk", 0, -1).use { out ->
                         c.inputStream.use { it.copyTo(out) }
                         s.fsync(out)
                     }
                     val pending = PendingIntent.getBroadcast(
-                        app, id, Intent(app, InstallResultReceiver::class.java),
+                        app, id, Intent(app, InstallResultReceiver::class.java).putExtra("quiet", quiet),
                         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
                     )
                     s.commit(pending.intentSender)
@@ -92,5 +92,24 @@ object Updater {
             }
             Handler(Looper.getMainLooper()).post { done(err) }
         }.start()
+    }
+
+    /** Called by the signal watcher every half hour. Updates by itself only at night, with the screen off and no call going. */
+    fun autoTick(ctx: Context) {
+        if (!Prefs.autoUpdate(ctx)) return
+        val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+        if (hour !in 1..4) return
+        if (System.currentTimeMillis() - Prefs.lastAutoCheck(ctx) < 5 * 3600_000L) return
+        val pm = ctx.getSystemService(android.os.PowerManager::class.java)
+        if (pm.isInteractive) return
+        val idle = try { ctx.getSystemService(android.telephony.TelephonyManager::class.java).callState == android.telephony.TelephonyManager.CALL_STATE_IDLE } catch (_: Exception) { true }
+        if (!idle || ExtCalls.current != null) return
+        if (!ctx.packageManager.canRequestPackageInstalls()) { SignalLog.dbg(ctx, "UPDATE", "auto-update skipped: installs not allowed for Ali's App"); return }
+        Prefs.setLastAutoCheck(ctx, System.currentTimeMillis())
+        check(ctx) { info, err ->
+            if (info == null) { SignalLog.dbg(ctx, "UPDATE", "auto-update check: " + (err ?: "already the newest")); return@check }
+            SignalLog.dbg(ctx, "UPDATE", "auto-update: installing ${info.tag}")
+            install(ctx, info, quiet = true) { e -> if (e != null) SignalLog.dbg(ctx, "UPDATE", "auto-update failed: $e") }
+        }
     }
 }

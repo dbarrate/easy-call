@@ -12,12 +12,17 @@ class InstallResultReceiver : BroadcastReceiver() {
     override fun onReceive(c: Context, i: Intent) {
         when (i.getIntExtra(PackageInstaller.EXTRA_STATUS, -1)) {
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
+                if (i.getBooleanExtra("quiet", false)) {
+                    // Android wants a tap, and it's the middle of the night. Leave it; the Update button in Settings still works.
+                    SignalLog.dbg(c, "UPDATE", "auto-update needs a tap, left for later")
+                    return
+                }
                 val confirm = i.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)
                 confirm?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 if (confirm != null) c.startActivity(confirm)
             }
             PackageInstaller.STATUS_SUCCESS -> {}
-            else -> Toast.makeText(c, "Update didn't install", Toast.LENGTH_LONG).show()
+            else -> if (i.getBooleanExtra("quiet", false)) SignalLog.dbg(c, "UPDATE", "auto-update did not install (status ${i.getIntExtra(PackageInstaller.EXTRA_STATUS, -1)})") else Toast.makeText(c, "Update didn't install", Toast.LENGTH_LONG).show()
         }
     }
 }
