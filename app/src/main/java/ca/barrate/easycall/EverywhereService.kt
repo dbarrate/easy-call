@@ -27,7 +27,7 @@ class EverywhereService : Service() {
     private var vosk: VoskWake? = null
     private var listening = false
     private var busy = false
-    private var oneShot: OneShotListener? = null
+    private var command: VoskCommand? = null
 
     private val poll = object : Runnable {
         override fun run() {
@@ -60,9 +60,11 @@ class EverywhereService : Service() {
         vosk?.stop()
         SignalLog.dbg(this, "HEYALI", "everywhere: woke")
         Ding.play()
-        val o = oneShot ?: OneShotListener(this).also { oneShot = it }
+        val c = VoskCommand(this).also { command?.stop(); command = it }
+        val names = Apps.shown(this).map { it.label }
         handler.postDelayed({
-            o.start { results, _ -> handle(results?.firstOrNull() ?: "") }
+            SignalLog.dbg(this, "HEYALI", "everywhere: listening for the command")
+            c.listen(names, 7000) { said -> handle(said) }
         }, Ding.WAIT_MS)
     }
 
@@ -71,7 +73,9 @@ class EverywhereService : Service() {
         SignalLog.dbg(this, "HEYALI", "everywhere: heard '$said' -> $cmd")
         if (cmd != null) {
             // Back to Ali's App first, so the next screen is allowed to open on top of it.
-            if (!MessengerCallClicker.goHome()) startActivity(Intent(this, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            val viaHelper = MessengerCallClicker.goHome()
+            SignalLog.dbg(this, "HEYALI", "everywhere: went home with the helper = $viaHelper" + if (viaHelper) "" else " (helper is off, Android may block this)")
+            if (!viaHelper) try { startActivity(Intent(this, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) { SignalLog.dbg(this, "HEYALI", "could not open: ${e.message}") }
             if (cmd != Nav.Cmd.HOME) handler.postDelayed({ Nav.execute(this, cmd, said) }, 900)
         }
         handler.postDelayed({ busy = false }, 1500)
@@ -99,7 +103,7 @@ class EverywhereService : Service() {
 
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
-        vosk?.stop(); oneShot?.stop()
+        vosk?.stop(); command?.stop()
         super.onDestroy()
     }
 

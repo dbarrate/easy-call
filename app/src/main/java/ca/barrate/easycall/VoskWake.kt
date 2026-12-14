@@ -107,5 +107,10 @@ class VoskWake(private val ctx: Context, private val onWake: () -> Unit) {
     companion object {
         @Volatile private var cached: Model? = null
         fun available(ctx: Context) = VoskModel.ready(ctx)
+        fun sharedModel(ctx: Context): Model? {
+            cached?.let { return it }
+            val d = VoskModel.dir(ctx) ?: return null
+            return Model(d.absolutePath).also { cached = it }
+        }
     }
 }
