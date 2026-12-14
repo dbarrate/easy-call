@@ -40,8 +40,12 @@ class EverywhereService : Service() {
         getSystemService(TelephonyManager::class.java).callState == TelephonyManager.CALL_STATE_IDLE
     } catch (_: Exception) { true }
 
+    private var lastWhy = ""
+
     private fun check() {
-        if (!Prefs.everywhere(this)) { stopSelf(); return }
+        if (!Prefs.everywhere(this)) { SignalLog.dbg(this, "HEYALI", "everywhere: switch is off, stopping"); stopSelf(); return }
+        val why = "busy=$busy appOnScreen=${App.visible} callIdle=${callIdle()} extCall=${ExtCalls.current != null} voice=${VoskWake.available(this)} mic=${checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED}"
+        if (why != lastWhy) { lastWhy = why; SignalLog.dbg(this, "HEYALI", "everywhere: $why") }
         val want = !busy && App.visible == 0 && callIdle() && ExtCalls.current == null &&
             VoskWake.available(this) && checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
         if (want && !listening) {
@@ -97,12 +101,14 @@ class EverywhereService : Service() {
             SignalLog.dbg(this, "HEYALI", "everywhere couldn't start: ${e.javaClass.simpleName}")
             stopSelf(); return START_NOT_STICKY
         }
+        SignalLog.dbg(this, "HEYALI", "everywhere: service started")
         handler.removeCallbacks(poll)
         handler.post(poll)
         return START_NOT_STICKY
     }
 
     override fun onDestroy() {
+        SignalLog.dbg(this, "HEYALI", "everywhere: service stopped")
         handler.removeCallbacksAndMessages(null)
         vosk?.stop(); command?.stop()
         super.onDestroy()
@@ -113,9 +119,10 @@ class EverywhereService : Service() {
     companion object {
         /** Call only while Ali's App is on screen (Android does not let a microphone service start from the background). */
         fun startIfWanted(c: Context) {
-            if (!Prefs.everywhere(c) || !VoskWake.available(c)) return
-            if (c.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return
-            try { c.startForegroundService(Intent(c, EverywhereService::class.java)) } catch (_: Exception) { }
+            if (!Prefs.everywhere(c)) { SignalLog.dbg(c, "HEYALI", "everywhere: not started, the switch in Settings is off"); return }
+            if (!VoskWake.available(c)) { SignalLog.dbg(c, "HEYALI", "everywhere: not started, offline voice is not installed"); return }
+            if (c.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) { SignalLog.dbg(c, "HEYALI", "everywhere: not started, no microphone permission"); return }
+            try { c.startForegroundService(Intent(c, EverywhereService::class.java)) } catch (e: Exception) { SignalLog.dbg(c, "HEYALI", "everywhere: could not start: ${e.javaClass.simpleName}") }
         }
         fun stop(c: Context) { try { c.stopService(Intent(c, EverywhereService::class.java)) } catch (_: Exception) { } }
     }
