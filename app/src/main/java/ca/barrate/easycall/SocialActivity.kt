@@ -2,22 +2,21 @@ package ca.barrate.easycall
 
 import android.app.Activity
 import android.content.Intent
-import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.Gravity
+import android.view.View
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import android.widget.Toast
 
-/** Big buttons that open Facebook, Instagram, YouTube and her email (Outlook). */
+/** Her Apps page: big tiles with the real app icons. New apps she installs show up here by themselves. */
 class SocialActivity : Activity() {
 
     private lateinit var content: LinearLayout
     private var talker: Talker? = null
     private var heyAli: HeyAli? = null
-    private var hintView: TextView? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(Themes.activityStyle(this))
@@ -25,17 +24,17 @@ class SocialActivity : Activity() {
         val scroll = ScrollView(this).apply { setBackgroundColor(Colors.bg) }
         content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(28), dp(16), dp(32))
+            setPadding(dp(14), dp(28), dp(14), dp(32))
         }
         scroll.addView(content)
         setContentView(scroll)
         talker = Talker(this)
-        heyAli = HeyAli(this, talker!!, Nav.Cmd.SOCIAL, "Facebook, Instagram, YouTube, Email, or Home")
+        heyAli = HeyAli(this, talker!!, Nav.Cmd.SOCIAL, "an app's name, Home, Phone, or Text messages")
     }
 
     override fun onStart() {
         super.onStart()
-        SignalLog.dbg(this, "SCREEN", "Social opened")
+        SignalLog.dbg(this, "SCREEN", "Apps opened")
         render()
         if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
             requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), 31)
@@ -48,54 +47,56 @@ class SocialActivity : Activity() {
     }
 
     override fun onStop() { heyAli?.stop(); talker?.stop(); super.onStop() }
-
     override fun onDestroy() { talker?.shutdown(); super.onDestroy() }
 
-    private fun launchFor(pkgs: List<String>): Intent? {
-        for (p in pkgs) packageManager.getLaunchIntentForPackage(p)?.let { return it }
-        return null
-    }
-
-    private fun card(emoji: String, title: String, color: Int, pkgs: List<String>) {
-        val intent = launchFor(pkgs)
-        val row = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(18), dp(18), dp(18), dp(18))
-            background = GradientDrawable().apply { setColor(Colors.card); setStroke(dp(1), Colors.cardLine); cornerRadius = dp(28).toFloat() }
-            elevation = dp(4).toFloat()
-            layoutParams = LinearLayout.LayoutParams(-1, -2).apply { setMargins(0, dp(8), 0, dp(8)) }
-            setOnClickListener {
-                if (intent != null) startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                else Toast.makeText(this@SocialActivity, "$title isn't installed on this phone", Toast.LENGTH_LONG).show()
-            }
-        }
-        row.addView(TextView(this).apply {
-            text = emoji; textSize = 34f; gravity = Gravity.CENTER
-            background = GradientDrawable().apply { setColor(if (intent != null) Colors.gold else Colors.grey); shape = GradientDrawable.OVAL }
-            layoutParams = LinearLayout.LayoutParams(dp(76), dp(76))
-        })
-        val col = LinearLayout(this).apply {
+    private fun tile(e: Apps.Entry): View {
+        val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(16) }
+            gravity = Gravity.CENTER
+            setPadding(dp(8), dp(16), dp(8), dp(14))
+            background = GradientDrawable().apply {
+                setColor(Colors.card); cornerRadius = dp(24).toFloat()
+                setStroke(dp(if (e.missing) 2 else 1), if (e.missing) Colors.gold else Colors.cardLine)
+            }
+            elevation = dp(3).toFloat()
+            layoutParams = LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(6), dp(6), dp(6), dp(6)) }
+            setOnClickListener { Apps.open(this@SocialActivity, e) }
         }
-        col.addView(TextView(this).apply {
-            text = title; textSize = 28f; setTextColor(Colors.ink)
+        if (e.missing) {
+            box.addView(TextView(this).apply {
+                text = "🥗"; textSize = 34f; gravity = Gravity.CENTER
+                background = GradientDrawable().apply { setColor(Colors.gold); shape = GradientDrawable.OVAL }
+                layoutParams = LinearLayout.LayoutParams(dp(76), dp(76))
+            })
+        } else {
+            box.addView(ImageView(this).apply {
+                try { setImageDrawable(packageManager.getApplicationIcon(e.pkg)) } catch (_: Exception) { }
+                layoutParams = LinearLayout.LayoutParams(dp(76), dp(76))
+            })
+        }
+        box.addView(TextView(this).apply {
+            text = e.label; textSize = 22f; setTextColor(Colors.ink); gravity = Gravity.CENTER
+            maxLines = 2
             typeface = android.graphics.Typeface.create("serif", android.graphics.Typeface.BOLD)
+            setPadding(0, dp(8), 0, 0)
         })
-        if (intent == null) col.addView(TextView(this).apply { text = "Not installed"; textSize = 16f; setTextColor(Colors.grey) })
-        row.addView(col)
-        content.addView(row)
+        if (e.missing) box.addView(TextView(this).apply {
+            text = "Tap to install"; textSize = 16f; setTextColor(Colors.gold); gravity = Gravity.CENTER
+        })
+        return box
     }
 
     private fun render() {
         content.removeAllViews()
-        content.addView(label("Social media", 32f, Colors.pink, bold = true).apply { setPadding(0, 0, 0, dp(8)) })
+        content.addView(label("Apps", 32f, Colors.pink, bold = true))
         content.addView(heyAli!!.makeLine())
-        card("👥", "Facebook", Color.parseColor("#3A7BD5"), listOf("com.facebook.katana", "com.facebook.lite"))
-        card("📷", "Instagram", Color.parseColor("#D4537E"), listOf("com.instagram.android"))
-        card("▶️", "YouTube", Color.parseColor("#E08A1E"), listOf("com.google.android.youtube"))
-        card("✉️", "Email", Color.parseColor("#E08A1E"), listOf("com.microsoft.office.outlook", "com.google.android.gm", "com.google.android.gm.lite"))
+        val list = Apps.shown(this)
+        list.chunked(2).forEach { pair ->
+            val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            pair.forEach { row.addView(tile(it)) }
+            if (pair.size == 1) row.addView(View(this).apply { layoutParams = LinearLayout.LayoutParams(0, 1, 1f).apply { setMargins(dp(6), 0, dp(6), 0) } })
+            content.addView(row)
+        }
         content.addView(softButton("←  Back", 22f, 72).apply { setOnClickListener { finish() } })
     }
 }

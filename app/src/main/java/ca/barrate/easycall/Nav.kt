@@ -6,7 +6,19 @@ import android.widget.Toast
 
 /** What she can say after "Hey Ali", on any screen. */
 object Nav {
-    enum class Cmd { PHONE, TEXT, SOCIAL, FACEBOOK, INSTAGRAM, YOUTUBE, EMAIL, BANK, HOME, SETUP }
+    enum class Cmd { PHONE, TEXT, SOCIAL, APP, FACEBOOK, INSTAGRAM, YOUTUBE, EMAIL, BANK, HOME, SETUP }
+
+    @Volatile private var apps: List<Apps.Entry> = emptyList()
+    fun registerApps(l: List<Apps.Entry>) { apps = l }
+
+    /** An app whose name she said, like "open factor" or "maps". */
+    fun matchApp(said: String): Apps.Entry? {
+        val t = said.lowercase()
+        return apps.firstOrNull { e ->
+            val n = e.label.lowercase().trim()
+            n.length >= 3 && (t.contains(n) || (e.pkg == Apps.FACTOR && ("meal" in t || "meals" in t)))
+        }
+    }
 
     fun parse(s: String): Cmd? {
         val t = s.lowercase()
@@ -17,16 +29,17 @@ object Nav {
             "youtube" in t || "you tube" in t -> Cmd.YOUTUBE
             "bank" in t || "banking" in t || "cibc" in t -> Cmd.BANK
             "email" in t || "e-mail" in t || "gmail" in t || "mail" in w || "outlook" in t -> Cmd.EMAIL
-            "social" in t -> Cmd.SOCIAL
+            "social" in t || "apps" in w || "app" in w -> Cmd.SOCIAL
             "setup" in w || "settings" in w || "setting" in w -> Cmd.SETUP
             "home" in w || "main" in w || "menu" in w || ("back" in w && "call" !in w) -> Cmd.HOME
             "text" in t || "message" in t || "sms" in t -> Cmd.TEXT
             "phone" in t || "call" in t || "ring" in t || "dial" in t -> Cmd.PHONE
+            matchApp(t) != null -> Cmd.APP
             else -> null
         }
     }
 
-    private val fillers = setOf("open", "the", "call", "phone", "text", "message", "messages", "messaging", "social", "media", "please", "a", "to", "ring", "dial", "send", "go", "on", "my", "facebook", "instagram", "youtube", "you", "tube", "bank", "banking", "cibc", "outlook", "email", "mail", "gmail", "regular", "by", "messenger", "video", "home", "main", "screen", "back", "menu", "setup", "settings", "ali", "hey", "yes")
+    private val fillers = setOf("open", "the", "call", "phone", "text", "message", "messages", "messaging", "social", "media", "app", "apps", "please", "a", "to", "ring", "dial", "send", "go", "on", "my", "facebook", "instagram", "youtube", "you", "tube", "bank", "banking", "cibc", "outlook", "email", "mail", "gmail", "regular", "by", "messenger", "video", "home", "main", "screen", "back", "menu", "setup", "settings", "ali", "hey", "yes")
 
     /** The words left after the command words: a person's name, if she said one. */
     fun leftover(said: String) = said.lowercase().split(" ", ",", ".").filter { it.isNotBlank() && it !in fillers }
@@ -44,6 +57,7 @@ object Nav {
             Cmd.TEXT -> if (who == null) act.startActivity(Intent(act, MessagesActivity::class.java))
                 else act.startActivity(Intent(act, TextActivity::class.java).putExtra("who", who))
             Cmd.SOCIAL -> act.startActivity(Intent(act, SocialActivity::class.java))
+            Cmd.APP -> matchApp(said)?.let { Apps.open(act, it) }
             Cmd.FACEBOOK -> launchApp(listOf("com.facebook.katana", "com.facebook.lite"), "Facebook")
             Cmd.INSTAGRAM -> launchApp(listOf("com.instagram.android"), "Instagram")
             Cmd.YOUTUBE -> launchApp(listOf("com.google.android.youtube"), "YouTube")

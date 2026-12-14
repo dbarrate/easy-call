@@ -57,7 +57,7 @@ class VoiceHomeActivity : Activity() {
         scroll.addView(content)
         setContentView(scroll)
         talker = Talker(this)
-        heyAli = HeyAli(this, talker!!, Nav.Cmd.PHONE, "who to call, Home, Text messages, or Social media") { said -> handleWho(listOf(said)) }.also {
+        heyAli = HeyAli(this, talker!!, Nav.Cmd.PHONE, "who to call, Home, Text messages, or Apps") { said -> handleWho(listOf(said)) }.also {
         }
         SignalWatcher.start(this)
     }

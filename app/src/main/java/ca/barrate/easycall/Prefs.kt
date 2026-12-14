@@ -136,6 +136,10 @@ object Prefs {
     fun speechRate(c: Context) = sp(c).getFloat("speechRate", 0.8f)
     fun setSpeechRate(c: Context, r: Float) = sp(c).edit().putFloat("speechRate", r).apply()
 
+    // ---- apps page: ones hidden in Settings
+    fun hiddenApps(c: Context): Set<String> = sp(c).getStringSet("hiddenApps", emptySet())!!.toSet()
+    fun setHiddenApps(c: Context, s: Set<String>) = sp(c).edit().putStringSet("hiddenApps", s).apply()
+
     fun wake(c: Context) = sp(c).getBoolean("wake", true)
     fun setWake(c: Context, v: Boolean) = sp(c).edit().putBoolean("wake", v).apply()
 }

@@ -12,7 +12,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 
-/** Her main screen: Phone, Text messages, Social media. */
+/** Her main screen: Phone, Text messages, Apps. */
 class HomeActivity : Activity() {
 
     private lateinit var content: LinearLayout
@@ -65,13 +65,13 @@ class HomeActivity : Activity() {
         if (ExtCalls.current != null) return
         if (VoskWake.available(this)) {
             val v = vosk ?: VoskWake(this) { handler.post { heardWake("") } }.also { vosk = it }
-            hint("🎤 Say “Hey Ali”, then Phone, Text messages, or Social media", Colors.green)
+            hint("🎤 Say “Hey Ali”, then Phone, Text messages, or Apps", Colors.green)
             v.start()
             return
         }
         val w = wake ?: WakeListener(this) { rest -> handler.post { heardWake(rest) } }.also { wake = it }
         if (!w.available()) { hint("Voice isn't available on this phone"); return }
-        hint("🎤 Say “Hey Ali”, then Phone, Text messages, or Social media", Colors.green)
+        hint("🎤 Say “Hey Ali”, then Phone, Text messages, or Apps", Colors.green)
         setQuiet(true)
         w.start()
     }
@@ -209,7 +209,7 @@ class HomeActivity : Activity() {
             setOnClickListener { startActivity(Intent(this@HomeActivity, MainActivity::class.java)) }
         })
         content.addView(top)
-        hintView = label(if (Prefs.wake(this)) "🎤 Say “Hey Ali”, then Phone, Text messages, or Social media" else "Tap a button below", 18f, Colors.grey)
+        hintView = label(if (Prefs.wake(this)) "🎤 Say “Hey Ali”, then Phone, Text messages, or Apps" else "Tap a button below", 18f, Colors.grey)
             .apply { setPadding(dp(8), 0, dp(8), dp(8)) }
         content.addView(hintView)
 
@@ -243,11 +243,11 @@ class HomeActivity : Activity() {
             })
         }
 
+        Apps.shown(this)   // lets "Hey Ali, open Factor" work from here
         content.addView(card("📞", "Phone", "Call someone", Colors.green) { startActivity(Intent(this, VoiceHomeActivity::class.java)) })
         val unread = Sms.unreadCount(this)
         content.addView(card("💬", "Text messages", if (unread > 0) "● $unread new" else "Read and send texts", Colors.blue) { startActivity(Intent(this, MessagesActivity::class.java)) })
-        content.addView(card("🏦", "Banking", "CIBC", Colors.gold) { Nav.execute(this, Nav.Cmd.BANK, "") })
-        content.addView(card("📱", "Social media", "Facebook, Instagram, YouTube, email", Color.parseColor("#7B5FC7")) {
+        content.addView(card("🧩", "Apps", "Factor, Facebook, banking and more", Color.parseColor("#7B5FC7")) {
             startActivity(Intent(this, SocialActivity::class.java))
         })
 

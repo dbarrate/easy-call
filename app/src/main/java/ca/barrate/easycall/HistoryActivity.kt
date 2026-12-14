@@ -33,7 +33,7 @@ class HistoryActivity : Activity() {
         scroll.addView(content)
         setContentView(scroll)
         talker = Talker(this)
-        heyAli = HeyAli(this, talker!!, null, "Home, Phone, Text messages, or Social media")
+        heyAli = HeyAli(this, talker!!, null, "Home, Phone, Text messages, or Apps")
     }
 
     override fun onResume() {

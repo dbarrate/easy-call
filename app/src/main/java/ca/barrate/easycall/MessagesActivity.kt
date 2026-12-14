@@ -32,7 +32,7 @@ class MessagesActivity : Activity() {
         scroll.addView(content)
         setContentView(scroll)
         talker = Talker(this)
-        heyAli = HeyAli(this, talker!!, Nav.Cmd.TEXT, "who to text, Home, Phone, or Social media") { said ->
+        heyAli = HeyAli(this, talker!!, Nav.Cmd.TEXT, "who to text, Home, Phone, or Apps") { said ->
             if (Nav.leftover(said).isNotEmpty()) Nav.execute(this, Nav.Cmd.TEXT, said) else heyAli?.start()
         }
     }

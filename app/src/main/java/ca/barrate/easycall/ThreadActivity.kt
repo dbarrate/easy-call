@@ -48,7 +48,7 @@ class ThreadActivity : Activity() {
         talker = Talker(this)
         reader = Talker(this, always = true)
         listener = OneShotListener(this)
-        heyAli = HeyAli(this, talker!!, null, "Home, Phone, Text messages, or Social media")
+        heyAli = HeyAli(this, talker!!, null, "Home, Phone, Text messages, or Apps")
         readIntent(intent)
     }
 

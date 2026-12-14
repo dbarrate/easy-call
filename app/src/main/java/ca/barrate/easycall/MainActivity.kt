@@ -57,7 +57,7 @@ class MainActivity : Activity() {
         scroll.addView(content)
         setContentView(scroll)
         talker = Talker(this)
-        heyAli = HeyAli(this, talker!!, null, "Home, Phone, Text messages, or Social media")
+        heyAli = HeyAli(this, talker!!, null, "Home, Phone, Text messages, or Apps")
         handleDialIntent(intent)
     }
 
@@ -542,6 +542,20 @@ class MainActivity : Activity() {
         } else {
             content.addView(label("✅ Messenger call button helper is on", 18f, Colors.green))
         }
+        content.addView(softButton("🧩  Choose her apps", 22f, 72).apply {
+            setOnClickListener {
+                val all = Apps.candidates(this@MainActivity).filter { it.pkg != Apps.FACTOR }
+                val hidden = Prefs.hiddenApps(this@MainActivity).toMutableSet()
+                val checked = BooleanArray(all.size) { all[it].pkg !in hidden }
+                AlertDialog.Builder(this@MainActivity, Themes.dialogStyle(this@MainActivity))
+                    .setTitle("Apps she can see")
+                    .setMultiChoiceItems(all.map { it.label }.toTypedArray(), checked) { _, i, on ->
+                        if (on) hidden.remove(all[i].pkg) else hidden.add(all[i].pkg)
+                    }
+                    .setPositiveButton("Save") { _, _ -> Prefs.setHiddenApps(this@MainActivity, hidden) }
+                    .setNegativeButton("Cancel", null).show()
+            }
+        })
         content.addView(label("🎨 Look of the app", 20f, Colors.grey).apply { setPadding(0, dp(16), 0, dp(4)) })
         Themes.all.forEach { th ->
             val on = th.id == Themes.cur.id

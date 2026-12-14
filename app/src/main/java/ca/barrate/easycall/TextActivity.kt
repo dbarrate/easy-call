@@ -57,7 +57,7 @@ class TextActivity : Activity() {
         setContentView(scroll)
         talker = Talker(this)
         listener = OneShotListener(this)
-        heyAli = HeyAli(this, talker!!, Nav.Cmd.TEXT, "who to text, Home, Phone, or Social media") { said -> handleWho(listOf(said)) }.also {
+        heyAli = HeyAli(this, talker!!, Nav.Cmd.TEXT, "who to text, Home, Phone, or Apps") { said -> handleWho(listOf(said)) }.also {
         }
     }
 
