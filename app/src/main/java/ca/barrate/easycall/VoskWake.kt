@@ -22,6 +22,8 @@ class VoskWake(private val ctx: Context, private val onWake: () -> Unit) {
 
     private val phrases = Regex("\\b(hey|hi|okay|hello) ali\\b")
 
+    private val noise = setOf("[unk]", "uh", "um", "huh", "hmm", "oh")
+
     fun start() {
         if (running) return
         running = true
@@ -74,17 +76,12 @@ class VoskWake(private val ctx: Context, private val onWake: () -> Unit) {
         val text = o.optString("text")
         if (!phrases.containsMatchIn(text)) return
         val words = o.optJSONArray("result")
-        var ok = words != null && words.length() == 2
-        var detail = text
-        if (words != null) {
-            detail = (0 until words.length()).joinToString(" ") {
-                val w = words.getJSONObject(it)
-                "${w.optString("word")}(${"%.2f".format(w.optDouble("conf"))},${"%.2f".format(w.optDouble("end") - w.optDouble("start"))}s)"
-            }
-            for (i in 0 until words.length()) {
-                val w = words.getJSONObject(i)
-                if (w.optDouble("conf") < 0.7 || w.optDouble("end") - w.optDouble("start") < 0.12) ok = false
-            }
+        val all = (0 until (words?.length() ?: 0)).map { words!!.getJSONObject(it) }
+        // Room noise comes through as extra "[unk]" words around the phrase. Judge only the real words.
+        val real = all.filter { it.optString("word") !in noise }
+        val ok = real.size == 2 && real.all { it.optDouble("conf") >= 0.7 && it.optDouble("end") - it.optDouble("start") >= 0.12 }
+        val detail = if (all.isEmpty()) text else all.joinToString(" ") {
+            "${it.optString("word")}(${"%.2f".format(it.optDouble("conf"))},${"%.2f".format(it.optDouble("end") - it.optDouble("start"))}s)"
         }
         if (!ok) { SignalLog.dbg(ctx, "VOSK", "ignored (not clear enough): $detail"); return }
         fired = true
