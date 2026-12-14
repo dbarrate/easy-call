@@ -83,7 +83,7 @@ class VoskWake(private val ctx: Context, private val onWake: () -> Unit) {
             }
             for (i in 0 until words.length()) {
                 val w = words.getJSONObject(i)
-                if (w.optDouble("conf") < 0.8 || w.optDouble("end") - w.optDouble("start") < 0.12) ok = false
+                if (w.optDouble("conf") < 0.7 || w.optDouble("end") - w.optDouble("start") < 0.12) ok = false
             }
         }
         if (!ok) { SignalLog.dbg(ctx, "VOSK", "ignored (not clear enough): $detail"); return }
