@@ -19,9 +19,12 @@ class VoskCommand(private val ctx: Context) {
     private var service: SpeechService? = null
     private var recognizer: Recognizer? = null
     private var done: ((String) -> Unit)? = null
+    private var heardSoFar = ""
+    private val settle = Runnable { finish(heardSoFar) }
 
     fun listen(extraWords: List<String>, timeoutMs: Long, cb: (String) -> Unit) {
         done = cb
+        heardSoFar = ""
         Thread {
             try {
                 val model = VoskWake.sharedModel(ctx)
@@ -62,21 +65,35 @@ class VoskCommand(private val ctx: Context) {
         service = null; recognizer = null
     }
 
-    private fun text(h: String?): String = try { JSONObject(h ?: "").optString("text") } catch (_: Exception) { "" }
+    private fun text(h: String?, key: String = "text"): String =
+        try { JSONObject(h ?: "").optString(key).replace("[unk]", "").trim() } catch (_: Exception) { "" }
 
     private val listener = object : RecognitionListener {
-        override fun onPartialResult(hypothesis: String?) {}
+        // A noisy room may never go quiet, and Vosk gives no final result on a timeout. So act on a command
+        // once it has stayed the same for a moment, without waiting for silence.
+        override fun onPartialResult(hypothesis: String?) {
+            val t = text(hypothesis, "partial")
+            if (t.isEmpty() || t == heardSoFar || done == null) return
+            heardSoFar = t
+            SignalLog.dbg(ctx, "VOSK", "command so far: '$t'")
+            main.removeCallbacks(settle)
+            if (Nav.parse(t) != null) main.postDelayed(settle, SETTLE_MS)
+        }
         override fun onResult(hypothesis: String?) {
-            val t = text(hypothesis).replace("[unk]", "").trim()
+            val t = text(hypothesis)
             if (t.isNotEmpty()) main.post { finish(t) }
         }
         override fun onFinalResult(hypothesis: String?) {
-            main.post { finish(text(hypothesis).replace("[unk]", "").trim()) }
+            main.post { finish(text(hypothesis).ifEmpty { heardSoFar }) }
         }
         override fun onError(exception: Exception?) {
             SignalLog.dbg(ctx, "VOSK", "command error ${exception?.message}")
             main.post { finish("") }
         }
-        override fun onTimeout() { main.post { finish("") } }
+        override fun onTimeout() { main.post { finish(heardSoFar) } }
+    }
+
+    private companion object {
+        const val SETTLE_MS = 900L
     }
 }
