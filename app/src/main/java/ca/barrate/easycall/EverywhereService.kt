@@ -59,9 +59,10 @@ class EverywhereService : Service() {
         busy = true; listening = false
         vosk?.stop()
         SignalLog.dbg(this, "HEYALI", "everywhere: woke")
-        Ding.play()
         val c = VoskCommand(this).also { command?.stop(); command = it }
         val names = Apps.shown(this).map { it.label }
+        // One ding, right when she is meant to speak. The listening starts after it, so the ding isn't heard as a word.
+        Ding.play()
         handler.postDelayed({
             SignalLog.dbg(this, "HEYALI", "everywhere: listening for the command")
             c.listen(names, 7000) { said -> handle(said) }

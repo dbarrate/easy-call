@@ -9,7 +9,7 @@ import android.os.Looper
 object Ding {
     fun play() {
         try {
-            val t = ToneGenerator(AudioManager.STREAM_MUSIC, 80)
+            val t = ToneGenerator(AudioManager.STREAM_MUSIC, 100)
             t.startTone(ToneGenerator.TONE_PROP_BEEP2, 220)
             Handler(Looper.getMainLooper()).postDelayed({ t.release() }, 600)
         } catch (_: Exception) { }
