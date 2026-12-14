@@ -243,6 +243,7 @@ class HomeActivity : Activity() {
             })
         }
 
+        EverywhereService.startIfWanted(this)
         Apps.shown(this)   // lets "Hey Ali, open Factor" work from here
         content.addView(card("📞", "Phone", "Call someone", Colors.green) { startActivity(Intent(this, VoiceHomeActivity::class.java)) })
         val unread = Sms.unreadCount(this)

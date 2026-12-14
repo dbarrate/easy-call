@@ -1,6 +1,6 @@
 package ca.barrate.easycall
 
-import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.widget.Toast
 
@@ -44,7 +44,8 @@ object Nav {
     /** The words left after the command words: a person's name, if she said one. */
     fun leftover(said: String) = said.lowercase().split(" ", ",", ".").filter { it.isNotBlank() && it !in fillers }
 
-    fun execute(act: Activity, cmd: Cmd, said: String) {
+    fun execute(act: Context, cmd: Cmd, said: String) {
+        fun go(i: Intent) = act.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         val who = if (leftover(said).isNotEmpty()) said else null
         SignalLog.dbg(act, "NAV", "${act.javaClass.simpleName} -> $cmd (name: $who)")
         fun launchApp(pkgs: List<String>, title: String) {
@@ -54,9 +55,9 @@ object Nav {
         }
         when (cmd) {
             Cmd.PHONE -> act.startActivity(Intent(act, VoiceHomeActivity::class.java).apply { who?.let { putExtra("who", it) } })
-            Cmd.TEXT -> if (who == null) act.startActivity(Intent(act, MessagesActivity::class.java))
-                else act.startActivity(Intent(act, TextActivity::class.java).putExtra("who", who))
-            Cmd.SOCIAL -> act.startActivity(Intent(act, SocialActivity::class.java))
+            Cmd.TEXT -> if (who == null) go(Intent(act, MessagesActivity::class.java))
+                else go(Intent(act, TextActivity::class.java).putExtra("who", who))
+            Cmd.SOCIAL -> go(Intent(act, SocialActivity::class.java))
             Cmd.APP -> matchApp(said)?.let { Apps.open(act, it) }
             Cmd.FACEBOOK -> launchApp(listOf("com.facebook.katana", "com.facebook.lite"), "Facebook")
             Cmd.INSTAGRAM -> launchApp(listOf("com.instagram.android"), "Instagram")
@@ -67,8 +68,8 @@ object Nav {
                 if (i != null) act.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 else Toast.makeText(act, "The CIBC app isn't installed on this phone", Toast.LENGTH_LONG).show()
             }
-            Cmd.HOME -> act.startActivity(Intent(act, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
-            Cmd.SETUP -> act.startActivity(Intent(act, MainActivity::class.java))
+            Cmd.HOME -> go(Intent(act, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+            Cmd.SETUP -> go(Intent(act, MainActivity::class.java))
         }
     }
 }

@@ -165,6 +165,8 @@ class MessengerCallClicker : AccessibilityService() {
         @Volatile var instance: MessengerCallClicker? = null
 
         /** Opens the phone's own power menu (Power off / Restart). Returns false if the helper isn't on. */
+        fun goHome(): Boolean = instance?.performGlobalAction(GLOBAL_ACTION_HOME) ?: false
+
         fun openPowerMenu(): Boolean = instance?.performGlobalAction(GLOBAL_ACTION_POWER_DIALOG) ?: false
     }
 }

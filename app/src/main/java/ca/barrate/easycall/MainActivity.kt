@@ -542,6 +542,22 @@ class MainActivity : Activity() {
         } else {
             content.addView(label("✅ Messenger call button helper is on", 18f, Colors.green))
         }
+        content.addView(android.widget.Switch(this).apply {
+            text = "Hey Ali in other apps (Facebook, etc.)"
+            textSize = 20f
+            setTextColor(Colors.ink)
+            isChecked = Prefs.everywhere(this@MainActivity)
+            setPadding(0, dp(12), 0, dp(12))
+            setOnCheckedChangeListener { _, on ->
+                if (on && !VoskWake.available(this@MainActivity)) {
+                    isChecked = false
+                    Toast.makeText(this@MainActivity, "Download the offline Hey Ali voice first (button above).", Toast.LENGTH_LONG).show()
+                } else {
+                    Prefs.setEverywhere(this@MainActivity, on)
+                    if (on) EverywhereService.startIfWanted(this@MainActivity) else EverywhereService.stop(this@MainActivity)
+                }
+            }
+        })
         content.addView(softButton("🧩  Choose her apps", 22f, 72).apply {
             setOnClickListener {
                 val all = Apps.candidates(this@MainActivity).filter { it.pkg != Apps.FACTOR }

@@ -67,5 +67,19 @@ object Themes {
 }
 
 class App : Application() {
-    override fun onCreate() { super.onCreate(); Themes.install(this) }
+    companion object { @Volatile var visible = 0 }
+
+    override fun onCreate() {
+        super.onCreate()
+        Themes.install(this)
+        registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
+            override fun onActivityStarted(a: android.app.Activity) { visible++ }
+            override fun onActivityStopped(a: android.app.Activity) { visible = maxOf(0, visible - 1) }
+            override fun onActivityCreated(a: android.app.Activity, b: android.os.Bundle?) {}
+            override fun onActivityResumed(a: android.app.Activity) {}
+            override fun onActivityPaused(a: android.app.Activity) {}
+            override fun onActivitySaveInstanceState(a: android.app.Activity, b: android.os.Bundle) {}
+            override fun onActivityDestroyed(a: android.app.Activity) {}
+        })
+    }
 }

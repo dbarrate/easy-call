@@ -1,0 +1,117 @@
+package ca.barrate.easycall
+
+import android.Manifest
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.pm.ServiceInfo
+import android.os.Build
+import android.os.Handler
+import android.os.IBinder
+import android.os.Looper
+import android.telephony.TelephonyManager
+
+/**
+ * "Hey Ali" while she is in another app. It only listens when Ali's App is not on screen, no call is going,
+ * and the offline voice is installed. The command after "Hey Ali" brings her back to Ali's App (home, phone,
+ * text messages, apps, or an app's name).
+ */
+class EverywhereService : Service() {
+
+    private val handler = Handler(Looper.getMainLooper())
+    private var vosk: VoskWake? = null
+    private var listening = false
+    private var busy = false
+    private var oneShot: OneShotListener? = null
+
+    private val poll = object : Runnable {
+        override fun run() {
+            check()
+            handler.postDelayed(this, 2000)
+        }
+    }
+
+    private fun callIdle(): Boolean = try {
+        getSystemService(TelephonyManager::class.java).callState == TelephonyManager.CALL_STATE_IDLE
+    } catch (_: Exception) { true }
+
+    private fun check() {
+        if (!Prefs.everywhere(this)) { stopSelf(); return }
+        val want = !busy && App.visible == 0 && callIdle() && ExtCalls.current == null &&
+            VoskWake.available(this) && checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+        if (want && !listening) {
+            listening = true
+            val v = vosk ?: VoskWake(this) { handler.post { woke() } }.also { vosk = it }
+            v.start()
+        } else if (!want && listening) {
+            listening = false
+            vosk?.stop()
+        }
+    }
+
+    private fun woke() {
+        if (busy) return
+        busy = true; listening = false
+        vosk?.stop()
+        SignalLog.dbg(this, "HEYALI", "everywhere: woke")
+        Ding.play()
+        val o = oneShot ?: OneShotListener(this).also { oneShot = it }
+        handler.postDelayed({
+            o.start { results, _ -> handle(results?.firstOrNull() ?: "") }
+        }, Ding.WAIT_MS)
+    }
+
+    private fun handle(said: String) {
+        val cmd = Nav.parse(said)
+        SignalLog.dbg(this, "HEYALI", "everywhere: heard '$said' -> $cmd")
+        if (cmd != null) {
+            // Back to Ali's App first, so the next screen is allowed to open on top of it.
+            if (!MessengerCallClicker.goHome()) startActivity(Intent(this, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            if (cmd != Nav.Cmd.HOME) handler.postDelayed({ Nav.execute(this, cmd, said) }, 900)
+        }
+        handler.postDelayed({ busy = false }, 1500)
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val nm = getSystemService(NotificationManager::class.java)
+        nm.createNotificationChannel(NotificationChannel("everywhere", "Hey Ali everywhere", NotificationManager.IMPORTANCE_LOW))
+        val pi = PendingIntent.getActivity(this, 3, Intent(this, HomeActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+        val n = Notification.Builder(this, "everywhere")
+            .setSmallIcon(android.R.drawable.ic_btn_speak_now)
+            .setContentTitle("Hey Ali is listening")
+            .setContentText("Say “Hey Ali, go home” in any app")
+            .setContentIntent(pi).setOngoing(true).build()
+        try {
+            if (Build.VERSION.SDK_INT >= 29) startForeground(7, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE) else startForeground(7, n)
+        } catch (e: Exception) {
+            SignalLog.dbg(this, "HEYALI", "everywhere couldn't start: ${e.javaClass.simpleName}")
+            stopSelf(); return START_NOT_STICKY
+        }
+        handler.removeCallbacks(poll)
+        handler.post(poll)
+        return START_NOT_STICKY
+    }
+
+    override fun onDestroy() {
+        handler.removeCallbacksAndMessages(null)
+        vosk?.stop(); oneShot?.stop()
+        super.onDestroy()
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    companion object {
+        /** Call only while Ali's App is on screen (Android does not let a microphone service start from the background). */
+        fun startIfWanted(c: Context) {
+            if (!Prefs.everywhere(c) || !VoskWake.available(c)) return
+            if (c.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return
+            try { c.startForegroundService(Intent(c, EverywhereService::class.java)) } catch (_: Exception) { }
+        }
+        fun stop(c: Context) { try { c.stopService(Intent(c, EverywhereService::class.java)) } catch (_: Exception) { } }
+    }
+}

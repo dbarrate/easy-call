@@ -140,6 +140,10 @@ object Prefs {
     fun hiddenApps(c: Context): Set<String> = sp(c).getStringSet("hiddenApps", emptySet())!!.toSet()
     fun setHiddenApps(c: Context, s: Set<String>) = sp(c).edit().putStringSet("hiddenApps", s).apply()
 
+    /** "Hey Ali" listening while she is in other apps (Facebook, Instagram…). Off until turned on in Settings. */
+    fun everywhere(c: Context) = sp(c).getBoolean("everywhere", false)
+    fun setEverywhere(c: Context, v: Boolean) = sp(c).edit().putBoolean("everywhere", v).apply()
+
     fun wake(c: Context) = sp(c).getBoolean("wake", true)
     fun setWake(c: Context, v: Boolean) = sp(c).edit().putBoolean("wake", v).apply()
 }
