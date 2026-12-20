@@ -118,6 +118,10 @@ class HomeActivity : Activity() {
         Nav.execute(this, cmd, said)
     }
 
+    /** This is her home screen: Back should do nothing here, not close it. */
+    @Suppress("OVERRIDE_DEPRECATION")
+    override fun onBackPressed() { }
+
     override fun onStart() {
         super.onStart()
         SignalLog.dbg(this, "SCREEN", "Home opened (voice engine: ${if (VoskWake.available(this)) "Vosk" else "phone speech"})")
