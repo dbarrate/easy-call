@@ -71,6 +71,12 @@ class App : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        SignalLog.dbg(this, "APP", "process started")
+        val old = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { t, e ->
+            SignalLog.dbg(this, "CRASH", "${e.javaClass.simpleName}: ${e.message} at ${e.stackTrace.take(4).joinToString(" < ")}")
+            old?.uncaughtException(t, e)
+        }
         Themes.install(this)
         registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
             override fun onActivityStarted(a: android.app.Activity) { visible++ }
