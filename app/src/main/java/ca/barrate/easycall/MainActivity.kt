@@ -542,33 +542,9 @@ class MainActivity : Activity() {
         } else {
             content.addView(label("✅ Messenger call button helper is on", 18f, Colors.green))
         }
-        content.addView(softButton("🔑  Hey Ali key (Porcupine)", 22f, 72).apply {
-            setOnClickListener {
-                val box = android.widget.EditText(this@MainActivity).apply {
-                    hint = "Paste the AccessKey here"
-                    setText(Prefs.porcupineKey(this@MainActivity))
-                    inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
-                    setSingleLine(true)
-                    setTextColor(Colors.ink); setHintTextColor(Colors.grey)
-                }
-                val wrap = android.widget.FrameLayout(this@MainActivity).apply { setPadding(dp(20), dp(8), dp(20), 0); addView(box) }
-                AlertDialog.Builder(this@MainActivity, Themes.dialogStyle(this@MainActivity))
-                    .setTitle("Porcupine AccessKey").setView(wrap)
-                    .setPositiveButton("Save") { _, _ ->
-                        Prefs.setPorcupineKey(this@MainActivity, box.text.toString())
-                        VoskWake.retryPorcupine()
-                        SignalLog.dbg(this@MainActivity, "PORCUPINE", "key saved (${box.text.toString().trim().length} characters), phrase file in app: ${PorcupineWake.hasPhraseFile(this@MainActivity)}")
-                        build()
-                    }
-                    .setNegativeButton("Cancel", null).show()
-            }
-        })
         content.addView(label(
-            when {
-                PorcupineWake.ready(this) -> "✅ The Porcupine Hey Ali detector is on"
-                !PorcupineWake.hasPhraseFile(this) -> "Not used yet: this version has no trained Hey Ali file"
-                else -> "Not used yet: no key saved"
-            }, 16f, if (PorcupineWake.ready(this)) Colors.green else Colors.grey))
+            if (OwwWake.available(this)) "✅ The Hey Marigold detector is installed (say \"Hey Marigold\")" else "Hey Marigold detector not in this version",
+            16f, if (OwwWake.available(this)) Colors.green else Colors.grey))
         content.addView(android.widget.Switch(this).apply {
             text = "Hey Ali in other apps (Facebook, etc.)"
             textSize = 20f

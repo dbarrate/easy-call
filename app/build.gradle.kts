@@ -54,8 +54,6 @@ android {
 dependencies {
     implementation("net.java.dev.jna:jna:5.13.0@aar")
     implementation("com.alphacephei:vosk-android:0.3.47")
-    // Wake word engine. Its helper library pulls in AndroidX, which this app avoids, and we do our own microphone reading.
-    implementation("ai.picovoice:porcupine-android:4.0.2") {
-        exclude(group = "ai.picovoice", module = "android-voice-processor")
-    }
+    // Wake word models run on ONNX Runtime (no AndroidX needed). We do our own microphone reading.
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.22.0")
 }
