@@ -21,6 +21,7 @@ object Apps {
         Known("YouTube", listOf("com.google.android.youtube")),
         Known("Email", listOf("com.microsoft.office.outlook", "com.google.android.gm", "com.google.android.gm.lite")),
         Known("Banking", listOf(Prefs.BANK_PKG)),
+        Known("Chrome", listOf("com.android.chrome")),
         Known("Maps", listOf("com.google.android.apps.maps")),
         Known("Photos", listOf("com.google.android.apps.photos")),
         Known("Weather", listOf("com.google.android.apps.weather")),
