@@ -293,7 +293,7 @@ class MainActivity : Activity() {
                     .setPositiveButton("Close", null)
                     .setNeutralButton("Copy") { _, _ ->
                         val cm = getSystemService(android.content.ClipboardManager::class.java)
-                        cm.setPrimaryClip(android.content.ClipData.newPlainText("log", SignalLog.read(this@MainActivity, 400)))
+                        cm.setPrimaryClip(android.content.ClipData.newPlainText("log", SignalLog.read(this@MainActivity, 100)))
                         Toast.makeText(this@MainActivity, "Copied", Toast.LENGTH_SHORT).show()
                     }
                     .setNegativeButton("Clear") { _, _ -> SignalLog.clear(this@MainActivity) }

@@ -33,7 +33,11 @@ object SignalLog {
 
     @Synchronized
     fun read(c: Context, lines: Int = 80): String =
-        try { file(c).readLines().takeLast(lines).joinToString("\n") } catch (_: Exception) { "" }
+        try {
+            file(c).readLines()
+                .filter { !it.contains(" bars: ") && !it.contains("service started") && !it.contains("busy=") }
+                .takeLast(lines).joinToString("\n")
+        } catch (_: Exception) { "" }
 
     @Synchronized
     fun clear(c: Context) { try { file(c).delete() } catch (_: Exception) { } }

@@ -45,6 +45,7 @@ class OwwWake(private val ctx: Context, private val onFail: () -> Unit, private 
         var mel: OrtSession? = null
         var emb: OrtSession? = null
         var clf: OrtSession? = null
+        SignalLog.dbg(ctx, "OWW", "starting")
         try {
             env = OrtEnvironment.getEnvironment()
             mel = load(env, "melspectrogram.onnx")
