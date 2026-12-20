@@ -111,7 +111,7 @@ class OwwWake(private val ctx: Context, private val onFail: () -> Unit, private 
                 if (chunks < 20) continue // let the buffers fill with real sound first (about 1.5 s)
                 if (score > peak) peak = score
                 val now = System.currentTimeMillis()
-                if (peak >= 0.10f && now - lastPeakLog > 3000) { lastPeakLog = now; SignalLog.dbg(ctx, "OWW", "heard something close, score ${"%.2f".format(peak)}"); peak = 0f }
+                if (peak >= 0.03f && now - lastPeakLog > 3000) { lastPeakLog = now; SignalLog.dbg(ctx, "OWW", "sound scored ${"%.2f".format(peak)}"); peak = 0f }
                 else if (now - lastPeakLog > 3000) peak = 0f
                 hits = if (score >= thr) hits + 1 else 0
                 if (hits >= 1) {

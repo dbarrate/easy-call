@@ -98,7 +98,7 @@ object Prefs {
     fun setAutoVideo(c: Context, v: Boolean) = sp(c).edit().putBoolean("autoVideo", v).apply()
 
     /** Score (0 to 1) the Hey Marigold detector must reach. Lower hears her more easily but beeps more by mistake. */
-    fun wakeThreshold(c: Context) = sp(c).getFloat("wakeThreshold", 0.30f)
+    fun wakeThreshold(c: Context) = sp(c).getFloat("wakeThreshold", 0.50f)
     fun autoUpdate(c: Context) = sp(c).getBoolean("autoUpdate", true)
     fun setAutoUpdate(c: Context, v: Boolean) = sp(c).edit().putBoolean("autoUpdate", v).apply()
     fun lastAutoCheck(c: Context) = sp(c).getLong("lastAutoCheck", 0L)
