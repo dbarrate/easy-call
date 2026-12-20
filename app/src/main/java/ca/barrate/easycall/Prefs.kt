@@ -97,6 +97,9 @@ object Prefs {
     fun autoVideo(c: Context) = sp(c).getBoolean("autoVideo", false)
     fun setAutoVideo(c: Context, v: Boolean) = sp(c).edit().putBoolean("autoVideo", v).apply()
 
+    fun porcupineKey(c: Context) = sp(c).getString("porcupineKey", "") ?: ""
+    fun setPorcupineKey(c: Context, v: String) = sp(c).edit().putString("porcupineKey", v.trim()).apply()
+    fun porcupineSensitivity(c: Context) = sp(c).getFloat("porcupineSens", 0.6f)
     fun autoUpdate(c: Context) = sp(c).getBoolean("autoUpdate", true)
     fun setAutoUpdate(c: Context, v: Boolean) = sp(c).edit().putBoolean("autoUpdate", v).apply()
     fun lastAutoCheck(c: Context) = sp(c).getLong("lastAutoCheck", 0L)

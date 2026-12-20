@@ -44,10 +44,20 @@ class VoskWake(private val ctx: Context, private val onWake: () -> Unit) {
 
     private var lastLogged = 0L
 
+    private var porcupine: PorcupineWake? = null
+
     fun start() {
         if (running) return
         running = true
         fired = false
+        if (PorcupineWake.ready(ctx) && !porcupineFailed) {
+            val p = PorcupineWake(ctx, onFail = { porcupineFailed = true; main.post { if (running) { running = false; start() } } }) {
+                main.post { if (running && !fired) { fired = true; stop(); onWake() } }
+            }
+            porcupine = p
+            p.start()
+            return
+        }
         Thread {
             try {
                 val model = loadModel() ?: run { SignalLog.dbg(ctx, "VOSK", "no model, can't start"); running = false; return@Thread }
@@ -77,6 +87,7 @@ class VoskWake(private val ctx: Context, private val onWake: () -> Unit) {
     fun stop() {
         running = false
         main.removeCallbacksAndMessages(null)
+        porcupine?.stop(); porcupine = null
         try { service?.stop(); service?.shutdown() } catch (_: Exception) { }
         try { recognizer?.close() } catch (_: Exception) { }
         service = null
@@ -129,6 +140,8 @@ class VoskWake(private val ctx: Context, private val onWake: () -> Unit) {
 
     companion object {
         @Volatile private var cached: Model? = null
+        @Volatile private var porcupineFailed = false
+        fun retryPorcupine() { porcupineFailed = false }
         fun available(ctx: Context) = VoskModel.ready(ctx)
         fun sharedModel(ctx: Context): Model? {
             cached?.let { return it }
