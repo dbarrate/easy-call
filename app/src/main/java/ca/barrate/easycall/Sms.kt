@@ -141,7 +141,18 @@ object Sms {
 
     private const val NOTIF_ID = 51
 
+    /** Says in the Activity log whether Android will actually show and sound the text alert. */
+    fun alertState(c: Context): String {
+        val nm = c.getSystemService(NotificationManager::class.java)
+        val ch = nm.getNotificationChannel(CHANNEL)
+        val on = nm.areNotificationsEnabled()
+        return "notifications ${if (on) "on" else "OFF"}, channel importance ${ch?.importance ?: "none yet"}, do-not-disturb filter ${nm.currentInterruptionFilter}"
+    }
+
     fun notifyNew(c: Context, address: String, body: String) {
+        SignalLog.dbg(c, "SMS", "alert: " + alertState(c))
+        // Our own ding and buzz, so she is told even when the phone's notification sound is off or turned down.
+        Ding.playLoud(c)
         val nm = c.getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(CHANNEL, "Text messages", NotificationManager.IMPORTANCE_HIGH))
         val open = Intent(c, ThreadActivity::class.java)

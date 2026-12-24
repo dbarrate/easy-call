@@ -278,6 +278,19 @@ class MainActivity : Activity() {
                     }.setNegativeButton("Cancel", null).show()
             }
         })
+        val notesOn = getSystemService(android.app.NotificationManager::class.java).areNotificationsEnabled()
+        content.addView(label(if (notesOn) "✅ Text message alerts are allowed" else "⚠️ Text message alerts are OFF on this phone", 18f, if (notesOn) Colors.green else Colors.red))
+        content.addView(softButton("🔔  Text alert settings", 20f, 64).apply {
+            setOnClickListener {
+                try {
+                    startActivity(Intent(android.provider.Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                        .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName)
+                        .putExtra(android.provider.Settings.EXTRA_CHANNEL_ID, Sms.CHANNEL))
+                } catch (_: Exception) {
+                    startActivity(Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName))
+                }
+            }
+        })
         content.addView(softButton("📈 Activity log (copy it to Claude)", 20f, 64).apply {
             setOnClickListener {
                 val tv = android.widget.TextView(this@MainActivity).apply {
